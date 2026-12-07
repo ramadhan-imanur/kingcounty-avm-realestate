@@ -1,0 +1,1210 @@
+{
+  "summary": {
+    "totalUnits": 22748,
+    "trainSamples": 18198,
+    "testSamples": 4550,
+    "medianPrice": 450000,
+    "avgPricePerSqFt": 240,
+    "coverage": "King County, Washington",
+    "modelName": "HistGradientBoosting Regressor",
+    "clfModelName": "HistGradientBoosting Classifier",
+    "clfAccuracy": 87.78,
+    "clfMacroF1": 0.8774,
+    "rSquared": 0.8848,
+    "rmseLog": 0.1926,
+    "testMAPE": 13.39,
+    "maeDollars": 72329,
+    "cod": 13.49,
+    "prd": 1.049,
+    "prb": -0.0654,
+    "medianRatio": 0.9893,
+    "within10Pct": 55.58,
+    "within15Pct": 71.69,
+    "p10Multiplier": 0.8269,
+    "p90Multiplier": 1.2184,
+    "cv5R2Mean": 0.8801,
+    "cv5R2Std": 0.0095,
+    "spatialCvR2Mean": 0.8483
+  },
+  "marketTiers": {
+    "entry": {
+      "label": "Entry-Level (<$350k)",
+      "pct": 31.8
+    },
+    "mid": {
+      "label": "Mid-Market ($350k-$700k)",
+      "pct": 47.2
+    },
+    "luxury": {
+      "label": "Luxury (>$700k)",
+      "pct": 21.0
+    }
+  },
+  "benchmarkRegression": {
+    "OLS Linear Regression": {
+      "R2_log": 0.746,
+      "RMSE_log": 0.286,
+      "MAPE": 22.04,
+      "MAE_dollars": 124551.0
+    },
+    "Ridge Regression (L2)": {
+      "R2_log": 0.746,
+      "RMSE_log": 0.2859,
+      "MAPE": 22.01,
+      "MAE_dollars": 124387.0
+    },
+    "Lasso Regression (L1)": {
+      "R2_log": 0.7458,
+      "RMSE_log": 0.2861,
+      "MAPE": 22.05,
+      "MAE_dollars": 124637.0
+    },
+    "Elastic Net Regression": {
+      "R2_log": 0.746,
+      "RMSE_log": 0.286,
+      "MAPE": 22.03,
+      "MAE_dollars": 124510.0
+    },
+    "Decision Tree Regressor": {
+      "R2_log": 0.8168,
+      "RMSE_log": 0.2429,
+      "MAPE": 17.6,
+      "MAE_dollars": 98721.0
+    },
+    "Random Forest Regressor": {
+      "R2_log": 0.8658,
+      "RMSE_log": 0.2078,
+      "MAPE": 14.33,
+      "MAE_dollars": 79615.0
+    },
+    "HistGradientBoosting Regressor": {
+      "R2_log": 0.8848,
+      "RMSE_log": 0.1926,
+      "MAPE": 13.39,
+      "MAE_dollars": 72329.0
+    }
+  },
+  "strataIAAO": [
+    {
+      "tier": "Entry-Level",
+      "count": 1446,
+      "median_ratio": 1.0185,
+      "cod_pct": 18.2,
+      "prd": 1.0369,
+      "mape_pct": 18.65
+    },
+    {
+      "tier": "Mid-Market",
+      "count": 2147,
+      "median_ratio": 0.9896,
+      "cod_pct": 9.94,
+      "prd": 1.0036,
+      "mape_pct": 9.88
+    },
+    {
+      "tier": "Luxury",
+      "count": 957,
+      "median_ratio": 0.9413,
+      "cod_pct": 13.03,
+      "prd": 1.0266,
+      "mape_pct": 13.32
+    }
+  ],
+  "residualDiagnostics": {
+    "residual_mean": 0.00363,
+    "residual_std": 0.1925,
+    "skewness": -1.1796,
+    "kurtosis_excess": 12.8306,
+    "jarque_bera_stat": 32265.05,
+    "jarque_bera_p": 0.0,
+    "bp_corr_r2": 0.00026,
+    "bp_p_value": 0.276829,
+    "duan_smearing_factor": 1.02163
+  },
+  "clusteringMetrics": {
+    "inertia": 19691.061948175127,
+    "silhouette": 0.3120229593034242,
+    "calinski_harabasz": 11215.171181564554,
+    "davies_bouldin": 1.0748212298660507
+  },
+  "featureImportance": [
+    [
+      "Latitude",
+      0.65661
+    ],
+    [
+      "SqFtTotLiving",
+      0.18491
+    ],
+    [
+      "BldgGrade",
+      0.15908
+    ],
+    [
+      "Longitude",
+      0.09287
+    ],
+    [
+      "SqFtLot",
+      0.04871
+    ],
+    [
+      "PropertyAge",
+      0.01916
+    ],
+    [
+      "HasView",
+      0.01685
+    ],
+    [
+      "IsWaterfront",
+      0.01674
+    ],
+    [
+      "Condition",
+      0.01289
+    ],
+    [
+      "TrafficNoise",
+      0.00386
+    ]
+  ],
+  "zipcodes": {
+    "98001": {
+      "name": "Auburn Valley & Lake Tapps",
+      "tier": "entry",
+      "medianPrice": 263200,
+      "ppsqft": 145,
+      "lat": 47.31798,
+      "lon": -122.27404,
+      "cluster": 5,
+      "count": 350
+    },
+    "98002": {
+      "name": "Auburn (98002)",
+      "tier": "entry",
+      "medianPrice": 235000,
+      "ppsqft": 146,
+      "lat": 47.311,
+      "lon": -122.21315,
+      "cluster": 0,
+      "count": 251
+    },
+    "98003": {
+      "name": "Federal Way (98003)",
+      "tier": "entry",
+      "medianPrice": 278000,
+      "ppsqft": 149,
+      "lat": 47.33121,
+      "lon": -122.30676,
+      "cluster": 5,
+      "count": 289
+    },
+    "98004": {
+      "name": "Bellevue Downtown / Medina Border",
+      "tier": "luxury",
+      "medianPrice": 1177500,
+      "ppsqft": 450,
+      "lat": 47.62148,
+      "lon": -122.20488,
+      "cluster": 3,
+      "count": 366
+    },
+    "98005": {
+      "name": "Bellevue (98005)",
+      "tier": "luxury",
+      "medianPrice": 766000,
+      "ppsqft": 311,
+      "lat": 47.60761,
+      "lon": -122.16703,
+      "cluster": 1,
+      "count": 164
+    },
+    "98006": {
+      "name": "Bellevue (98006)",
+      "tier": "luxury",
+      "medianPrice": 760000,
+      "ppsqft": 277,
+      "lat": 47.558,
+      "lon": -122.14133,
+      "cluster": 1,
+      "count": 556
+    },
+    "98007": {
+      "name": "Bellevue (98007)",
+      "tier": "mid",
+      "medianPrice": 541000,
+      "ppsqft": 290,
+      "lat": 47.61145,
+      "lon": -122.14127,
+      "cluster": 1,
+      "count": 146
+    },
+    "98008": {
+      "name": "Bellevue (98008)",
+      "tier": "mid",
+      "medianPrice": 534000,
+      "ppsqft": 280,
+      "lat": 47.61334,
+      "lon": -122.11647,
+      "cluster": 1,
+      "count": 267
+    },
+    "98010": {
+      "name": "Black Diamond (98010)",
+      "tier": "entry",
+      "medianPrice": 314500,
+      "ppsqft": 175,
+      "lat": 47.32859,
+      "lon": -122.0257,
+      "cluster": 0,
+      "count": 69
+    },
+    "98011": {
+      "name": "Bothell North / Sammamish River",
+      "tier": "mid",
+      "medianPrice": 458000,
+      "ppsqft": 221,
+      "lat": 47.75397,
+      "lon": -122.20224,
+      "cluster": 2,
+      "count": 196
+    },
+    "98014": {
+      "name": "King County (98014)",
+      "tier": "mid",
+      "medianPrice": 435000,
+      "ppsqft": 209,
+      "lat": 47.66208,
+      "lon": -121.91319,
+      "cluster": 4,
+      "count": 109
+    },
+    "98019": {
+      "name": "Duvall (98019)",
+      "tier": "mid",
+      "medianPrice": 403655,
+      "ppsqft": 193,
+      "lat": 47.7364,
+      "lon": -121.9679,
+      "cluster": 1,
+      "count": 157
+    },
+    "98022": {
+      "name": "Enumclaw & Foothills Rural",
+      "tier": "entry",
+      "medianPrice": 273975,
+      "ppsqft": 163,
+      "lat": 47.20717,
+      "lon": -121.99923,
+      "cluster": 0,
+      "count": 236
+    },
+    "98023": {
+      "name": "Federal Way & Puget Sound",
+      "tier": "entry",
+      "medianPrice": 268500,
+      "ppsqft": 142,
+      "lat": 47.30713,
+      "lon": -122.36163,
+      "cluster": 5,
+      "count": 501
+    },
+    "98024": {
+      "name": "King County (98024)",
+      "tier": "mid",
+      "medianPrice": 517000,
+      "ppsqft": 233,
+      "lat": 47.5651,
+      "lon": -121.90164,
+      "cluster": 4,
+      "count": 67
+    },
+    "98027": {
+      "name": "Issaquah Highlands / Valley",
+      "tier": "mid",
+      "medianPrice": 563500,
+      "ppsqft": 245,
+      "lat": 47.53168,
+      "lon": -122.04891,
+      "cluster": 1,
+      "count": 409
+    },
+    "98028": {
+      "name": "Kenmore (98028)",
+      "tier": "mid",
+      "medianPrice": 450000,
+      "ppsqft": 217,
+      "lat": 47.75062,
+      "lon": -122.24254,
+      "cluster": 2,
+      "count": 286
+    },
+    "98029": {
+      "name": "Sammamish Plateau",
+      "tier": "mid",
+      "medianPrice": 585000,
+      "ppsqft": 267,
+      "lat": 47.55568,
+      "lon": -122.00412,
+      "cluster": 1,
+      "count": 342
+    },
+    "98030": {
+      "name": "Kent (98030)",
+      "tier": "entry",
+      "medianPrice": 289975,
+      "ppsqft": 153,
+      "lat": 47.36657,
+      "lon": -122.18876,
+      "cluster": 0,
+      "count": 260
+    },
+    "98031": {
+      "name": "Kent East Hill Submarket",
+      "tier": "entry",
+      "medianPrice": 269925,
+      "ppsqft": 153,
+      "lat": 47.40363,
+      "lon": -122.18691,
+      "cluster": 0,
+      "count": 272
+    },
+    "98032": {
+      "name": "Kent (98032)",
+      "tier": "entry",
+      "medianPrice": 247000,
+      "ppsqft": 145,
+      "lat": 47.37421,
+      "lon": -122.28186,
+      "cluster": 5,
+      "count": 127
+    },
+    "98033": {
+      "name": "Kirkland Waterfront District",
+      "tier": "mid",
+      "medianPrice": 685000,
+      "ppsqft": 320,
+      "lat": 47.68167,
+      "lon": -122.18905,
+      "cluster": 1,
+      "count": 527
+    },
+    "98034": {
+      "name": "Kirkland (98034)",
+      "tier": "mid",
+      "medianPrice": 455000,
+      "ppsqft": 248,
+      "lat": 47.7206,
+      "lon": -122.21261,
+      "cluster": 2,
+      "count": 590
+    },
+    "98038": {
+      "name": "Maple Valley (98038)",
+      "tier": "entry",
+      "medianPrice": 342500,
+      "ppsqft": 168,
+      "lat": 47.36471,
+      "lon": -122.03348,
+      "cluster": 0,
+      "count": 546
+    },
+    "98039": {
+      "name": "Medina Waterfront Exclusive",
+      "tier": "luxury",
+      "medianPrice": 2187730,
+      "ppsqft": 581,
+      "lat": 47.62321,
+      "lon": -122.23502,
+      "cluster": 3,
+      "count": 59
+    },
+    "98040": {
+      "name": "Mercer Island Estates",
+      "tier": "luxury",
+      "medianPrice": 1042000,
+      "ppsqft": 376,
+      "lat": 47.56443,
+      "lon": -122.22668,
+      "cluster": 3,
+      "count": 360
+    },
+    "98042": {
+      "name": "Covington (98042)",
+      "tier": "entry",
+      "medianPrice": 289000,
+      "ppsqft": 151,
+      "lat": 47.36698,
+      "lon": -122.1168,
+      "cluster": 0,
+      "count": 527
+    },
+    "98045": {
+      "name": "North Bend (98045)",
+      "tier": "mid",
+      "medianPrice": 432333,
+      "ppsqft": 196,
+      "lat": 47.4822,
+      "lon": -121.77072,
+      "cluster": 4,
+      "count": 267
+    },
+    "98047": {
+      "name": "Pacific (98047)",
+      "tier": "entry",
+      "medianPrice": 222400,
+      "ppsqft": 142,
+      "lat": 47.26385,
+      "lon": -122.24789,
+      "cluster": 0,
+      "count": 33
+    },
+    "98051": {
+      "name": "King County (98051)",
+      "tier": "mid",
+      "medianPrice": 466000,
+      "ppsqft": 190,
+      "lat": 47.35806,
+      "lon": -121.9587,
+      "cluster": 0,
+      "count": 34
+    },
+    "98052": {
+      "name": "Redmond Tech Corridor",
+      "tier": "mid",
+      "medianPrice": 622000,
+      "ppsqft": 272,
+      "lat": 47.68415,
+      "lon": -122.11637,
+      "cluster": 1,
+      "count": 582
+    },
+    "98053": {
+      "name": "King County (98053)",
+      "tier": "mid",
+      "medianPrice": 641500,
+      "ppsqft": 261,
+      "lat": 47.68282,
+      "lon": -122.02358,
+      "cluster": 1,
+      "count": 378
+    },
+    "98055": {
+      "name": "Renton Highlands & South Core",
+      "tier": "entry",
+      "medianPrice": 280000,
+      "ppsqft": 169,
+      "lat": 47.45533,
+      "lon": -122.20104,
+      "cluster": 0,
+      "count": 243
+    },
+    "98056": {
+      "name": "Renton (98056)",
+      "tier": "mid",
+      "medianPrice": 389000,
+      "ppsqft": 203,
+      "lat": 47.51129,
+      "lon": -122.18398,
+      "cluster": 1,
+      "count": 409
+    },
+    "98058": {
+      "name": "King County (98058)",
+      "tier": "entry",
+      "medianPrice": 320500,
+      "ppsqft": 168,
+      "lat": 47.44751,
+      "lon": -122.15107,
+      "cluster": 0,
+      "count": 427
+    },
+    "98059": {
+      "name": "Renton (98059)",
+      "tier": "mid",
+      "medianPrice": 439975,
+      "ppsqft": 196,
+      "lat": 47.49047,
+      "lon": -122.14853,
+      "cluster": 0,
+      "count": 490
+    },
+    "98065": {
+      "name": "Snoqualmie (98065)",
+      "tier": "mid",
+      "medianPrice": 485000,
+      "ppsqft": 200,
+      "lat": 47.53218,
+      "lon": -121.87103,
+      "cluster": 4,
+      "count": 355
+    },
+    "98070": {
+      "name": "King County (98070)",
+      "tier": "mid",
+      "medianPrice": 422500,
+      "ppsqft": 239,
+      "lat": 47.41345,
+      "lon": -122.46259,
+      "cluster": 5,
+      "count": 138
+    },
+    "98072": {
+      "name": "Woodinville (98072)",
+      "tier": "mid",
+      "medianPrice": 525000,
+      "ppsqft": 235,
+      "lat": 47.74872,
+      "lon": -122.13597,
+      "cluster": 1,
+      "count": 255
+    },
+    "98074": {
+      "name": "Sammamish (98074)",
+      "tier": "mid",
+      "medianPrice": 650000,
+      "ppsqft": 253,
+      "lat": 47.62322,
+      "lon": -122.04546,
+      "cluster": 1,
+      "count": 503
+    },
+    "98075": {
+      "name": "Sammamish (98075)",
+      "tier": "luxury",
+      "medianPrice": 750000,
+      "ppsqft": 247,
+      "lat": 47.58718,
+      "lon": -122.0214,
+      "cluster": 1,
+      "count": 425
+    },
+    "98077": {
+      "name": "King County (98077)",
+      "tier": "mid",
+      "medianPrice": 632712,
+      "ppsqft": 230,
+      "lat": 47.74665,
+      "lon": -122.06605,
+      "cluster": 1,
+      "count": 202
+    },
+    "98092": {
+      "name": "Auburn (98092)",
+      "tier": "entry",
+      "medianPrice": 312500,
+      "ppsqft": 146,
+      "lat": 47.30735,
+      "lon": -122.18254,
+      "cluster": 0,
+      "count": 429
+    },
+    "98102": {
+      "name": "Seattle (98102)",
+      "tier": "luxury",
+      "medianPrice": 704250,
+      "ppsqft": 408,
+      "lat": 47.6373,
+      "lon": -122.32101,
+      "cluster": 2,
+      "count": 120
+    },
+    "98103": {
+      "name": "Seattle (98103)",
+      "tier": "mid",
+      "medianPrice": 535000,
+      "ppsqft": 354,
+      "lat": 47.67644,
+      "lon": -122.34547,
+      "cluster": 2,
+      "count": 638
+    },
+    "98105": {
+      "name": "Seattle Laurelhurst / U-District",
+      "tier": "mid",
+      "medianPrice": 684150,
+      "ppsqft": 378,
+      "lat": 47.66637,
+      "lon": -122.2889,
+      "cluster": 2,
+      "count": 258
+    },
+    "98106": {
+      "name": "Seattle (98106)",
+      "tier": "entry",
+      "medianPrice": 306500,
+      "ppsqft": 210,
+      "lat": 47.53288,
+      "lon": -122.3585,
+      "cluster": 5,
+      "count": 359
+    },
+    "98107": {
+      "name": "Seattle (98107)",
+      "tier": "mid",
+      "medianPrice": 519950,
+      "ppsqft": 358,
+      "lat": 47.67179,
+      "lon": -122.37711,
+      "cluster": 2,
+      "count": 315
+    },
+    "98108": {
+      "name": "Seattle (98108)",
+      "tier": "entry",
+      "medianPrice": 329975,
+      "ppsqft": 205,
+      "lat": 47.55382,
+      "lon": -122.30557,
+      "cluster": 5,
+      "count": 240
+    },
+    "98109": {
+      "name": "Seattle (98109)",
+      "tier": "luxury",
+      "medianPrice": 715000,
+      "ppsqft": 415,
+      "lat": 47.63719,
+      "lon": -122.35108,
+      "cluster": 2,
+      "count": 115
+    },
+    "98112": {
+      "name": "Seattle Capitol Hill / Madison Park",
+      "tier": "luxury",
+      "medianPrice": 880000,
+      "ppsqft": 421,
+      "lat": 47.62871,
+      "lon": -122.29957,
+      "cluster": 3,
+      "count": 317
+    },
+    "98115": {
+      "name": "Seattle Green Lake / Wedgwood",
+      "tier": "mid",
+      "medianPrice": 550000,
+      "ppsqft": 327,
+      "lat": 47.6845,
+      "lon": -122.30353,
+      "cluster": 2,
+      "count": 643
+    },
+    "98116": {
+      "name": "Seattle (98116)",
+      "tier": "mid",
+      "medianPrice": 550000,
+      "ppsqft": 328,
+      "lat": 47.57342,
+      "lon": -122.39199,
+      "cluster": 2,
+      "count": 330
+    },
+    "98117": {
+      "name": "Seattle Ballard / Crown Hill",
+      "tier": "mid",
+      "medianPrice": 535000,
+      "ppsqft": 332,
+      "lat": 47.68532,
+      "lon": -122.3775,
+      "cluster": 2,
+      "count": 585
+    },
+    "98118": {
+      "name": "Seattle (98118)",
+      "tier": "mid",
+      "medianPrice": 358000,
+      "ppsqft": 231,
+      "lat": 47.54587,
+      "lon": -122.27536,
+      "cluster": 5,
+      "count": 481
+    },
+    "98119": {
+      "name": "Seattle Queen Anne West",
+      "tier": "luxury",
+      "medianPrice": 743000,
+      "ppsqft": 410,
+      "lat": 47.63826,
+      "lon": -122.36709,
+      "cluster": 2,
+      "count": 190
+    },
+    "98122": {
+      "name": "Seattle (98122)",
+      "tier": "mid",
+      "medianPrice": 571000,
+      "ppsqft": 356,
+      "lat": 47.60983,
+      "lon": -122.29963,
+      "cluster": 2,
+      "count": 302
+    },
+    "98125": {
+      "name": "Seattle (98125)",
+      "tier": "mid",
+      "medianPrice": 420000,
+      "ppsqft": 255,
+      "lat": 47.71652,
+      "lon": -122.30187,
+      "cluster": 2,
+      "count": 436
+    },
+    "98126": {
+      "name": "Seattle (98126)",
+      "tier": "mid",
+      "medianPrice": 384975,
+      "ppsqft": 263,
+      "lat": 47.54321,
+      "lon": -122.37534,
+      "cluster": 5,
+      "count": 426
+    },
+    "98133": {
+      "name": "Seattle (98133)",
+      "tier": "mid",
+      "medianPrice": 365000,
+      "ppsqft": 238,
+      "lat": 47.73209,
+      "lon": -122.34166,
+      "cluster": 2,
+      "count": 507
+    },
+    "98136": {
+      "name": "Seattle (98136)",
+      "tier": "mid",
+      "medianPrice": 475000,
+      "ppsqft": 300,
+      "lat": 47.5403,
+      "lon": -122.38773,
+      "cluster": 2,
+      "count": 255
+    },
+    "98144": {
+      "name": "Seattle (98144)",
+      "tier": "mid",
+      "medianPrice": 440000,
+      "ppsqft": 290,
+      "lat": 47.5872,
+      "lon": -122.29846,
+      "cluster": 2,
+      "count": 383
+    },
+    "98146": {
+      "name": "King County (98146)",
+      "tier": "entry",
+      "medianPrice": 299995,
+      "ppsqft": 189,
+      "lat": 47.50299,
+      "lon": -122.35292,
+      "cluster": 5,
+      "count": 292
+    },
+    "98148": {
+      "name": "Burien (98148)",
+      "tier": "entry",
+      "medianPrice": 265000,
+      "ppsqft": 172,
+      "lat": 47.43452,
+      "lon": -122.33051,
+      "cluster": 5,
+      "count": 51
+    },
+    "98155": {
+      "name": "Shoreline (98155)",
+      "tier": "mid",
+      "medianPrice": 360000,
+      "ppsqft": 226,
+      "lat": 47.7533,
+      "lon": -122.30611,
+      "cluster": 2,
+      "count": 452
+    },
+    "98166": {
+      "name": "Burien (98166)",
+      "tier": "mid",
+      "medianPrice": 380000,
+      "ppsqft": 206,
+      "lat": 47.45574,
+      "lon": -122.35029,
+      "cluster": 5,
+      "count": 247
+    },
+    "98168": {
+      "name": "Burien (98168)",
+      "tier": "entry",
+      "medianPrice": 232000,
+      "ppsqft": 159,
+      "lat": 47.48766,
+      "lon": -122.31002,
+      "cluster": 5,
+      "count": 272
+    },
+    "98177": {
+      "name": "Shoreline (98177)",
+      "tier": "mid",
+      "medianPrice": 523900,
+      "ppsqft": 270,
+      "lat": 47.74631,
+      "lon": -122.3678,
+      "cluster": 2,
+      "count": 258
+    },
+    "98178": {
+      "name": "King County (98178)",
+      "tier": "entry",
+      "medianPrice": 276777,
+      "ppsqft": 176,
+      "lat": 47.49985,
+      "lon": -122.24517,
+      "cluster": 5,
+      "count": 272
+    },
+    "98188": {
+      "name": "Sea-Tac (98188)",
+      "tier": "entry",
+      "medianPrice": 247710,
+      "ppsqft": 155,
+      "lat": 47.44677,
+      "lon": -122.28169,
+      "cluster": 5,
+      "count": 140
+    },
+    "98198": {
+      "name": "Des Moines (98198)",
+      "tier": "entry",
+      "medianPrice": 259000,
+      "ppsqft": 160,
+      "lat": 47.38778,
+      "lon": -122.31653,
+      "cluster": 5,
+      "count": 279
+    },
+    "98199": {
+      "name": "Seattle (98199)",
+      "tier": "mid",
+      "medianPrice": 692500,
+      "ppsqft": 351,
+      "lat": 47.64831,
+      "lon": -122.39982,
+      "cluster": 2,
+      "count": 342
+    }
+  },
+  "clusters": [
+    {
+      "id": 5,
+      "name": "Southwest Corridor (Affordable Urban / Tukwila-Burien)",
+      "medianPrice": 270000,
+      "meanPrice": 280265,
+      "units": 3930,
+      "sharePct": 17.28,
+      "medianSqft": 1560,
+      "medianGrade": 7.0,
+      "lat": 47.4427,
+      "lon": -122.31974,
+      "color": "#006948"
+    },
+    {
+      "id": 0,
+      "name": "Southeast Valley Suburban (Kent-Auburn-Renton)",
+      "medianPrice": 305050,
+      "meanPrice": 319159,
+      "units": 3754,
+      "sharePct": 16.5,
+      "medianSqft": 1940,
+      "medianGrade": 7.0,
+      "lat": 47.37093,
+      "lon": -122.13482,
+      "color": "#0D9488"
+    },
+    {
+      "id": 4,
+      "name": "East Foothills & Rural Acreage (Snoqualmie-Enumclaw)",
+      "medianPrice": 440000,
+      "meanPrice": 454318,
+      "units": 907,
+      "sharePct": 3.99,
+      "medianSqft": 2210,
+      "medianGrade": 8.0,
+      "lat": 47.53217,
+      "lon": -121.84115,
+      "color": "#0284C7"
+    },
+    {
+      "id": 2,
+      "name": "North Seattle Metro Urban Core (City Core-Shoreline)",
+      "medianPrice": 465000,
+      "meanPrice": 482863,
+      "units": 6644,
+      "sharePct": 29.21,
+      "medianSqft": 1620,
+      "medianGrade": 7.0,
+      "lat": 47.6747,
+      "lon": -122.31985,
+      "color": "#7C3AED"
+    },
+    {
+      "id": 1,
+      "name": "Eastside Suburban Tech Corridor (Redmond-Sammamish-Kirkland)",
+      "medianPrice": 612500,
+      "meanPrice": 639651,
+      "units": 4819,
+      "sharePct": 21.18,
+      "medianSqft": 2480,
+      "medianGrade": 8.0,
+      "lat": 47.62104,
+      "lon": -122.08914,
+      "color": "#059669"
+    },
+    {
+      "id": 3,
+      "name": "West Bellevue & Lakefront Luxury Prestige (Medina-Mercer Island)",
+      "medianPrice": 1080000,
+      "meanPrice": 1310440,
+      "units": 2694,
+      "sharePct": 11.84,
+      "medianSqft": 3110,
+      "medianGrade": 9.0,
+      "lat": 47.61824,
+      "lon": -122.26482,
+      "color": "#D97706"
+    }
+  ],
+  "comparables": [
+    {
+      "id": "KC-11187",
+      "district": "King County",
+      "zip": "98042",
+      "beds": 4,
+      "baths": 2.5,
+      "sqft": 2320,
+      "grade": 7,
+      "price": 305000,
+      "lat": 47.33492,
+      "lon": -122.0588,
+      "cluster": 0
+    },
+    {
+      "id": "KC-00799",
+      "district": "King County",
+      "zip": "98022",
+      "beds": 4,
+      "baths": 1.5,
+      "sqft": 1590,
+      "grade": 7,
+      "price": 305000,
+      "lat": 47.25584,
+      "lon": -122.02364,
+      "cluster": 0
+    },
+    {
+      "id": "KC-07125",
+      "district": "Auburn",
+      "zip": "98092",
+      "beds": 4,
+      "baths": 2.5,
+      "sqft": 2230,
+      "grade": 7,
+      "price": 305000,
+      "lat": 47.3287,
+      "lon": -122.16886,
+      "cluster": 0
+    },
+    {
+      "id": "KC-09412",
+      "district": "Bellevue",
+      "zip": "98008",
+      "beds": 4,
+      "baths": 2.0,
+      "sqft": 1690,
+      "grade": 7,
+      "price": 612500,
+      "lat": 47.61469,
+      "lon": -122.12348,
+      "cluster": 1
+    },
+    {
+      "id": "KC-19776",
+      "district": "Issaquah",
+      "zip": "98027",
+      "beds": 3,
+      "baths": 3.25,
+      "sqft": 2440,
+      "grade": 8,
+      "price": 613000,
+      "lat": 47.53622,
+      "lon": -122.07223,
+      "cluster": 1
+    },
+    {
+      "id": "KC-00636",
+      "district": "Bellevue",
+      "zip": "98008",
+      "beds": 5,
+      "baths": 2.5,
+      "sqft": 2070,
+      "grade": 7,
+      "price": 613000,
+      "lat": 47.62604,
+      "lon": -122.10402,
+      "cluster": 1
+    },
+    {
+      "id": "KC-04870",
+      "district": "Seattle",
+      "zip": "98115",
+      "beds": 4,
+      "baths": 2.5,
+      "sqft": 1690,
+      "grade": 7,
+      "price": 465000,
+      "lat": 47.67451,
+      "lon": -122.31533,
+      "cluster": 2
+    },
+    {
+      "id": "KC-20129",
+      "district": "Kirkland",
+      "zip": "98034",
+      "beds": 4,
+      "baths": 2.25,
+      "sqft": 2070,
+      "grade": 7,
+      "price": 465000,
+      "lat": 47.72693,
+      "lon": -122.21723,
+      "cluster": 2
+    },
+    {
+      "id": "KC-00015",
+      "district": "Seattle",
+      "zip": "98122",
+      "beds": 3,
+      "baths": 2.25,
+      "sqft": 1530,
+      "grade": 9,
+      "price": 465000,
+      "lat": 47.60181,
+      "lon": -122.29728,
+      "cluster": 2
+    },
+    {
+      "id": "KC-00470",
+      "district": "Bellevue",
+      "zip": "98007",
+      "beds": 3,
+      "baths": 3.0,
+      "sqft": 4910,
+      "grade": 10,
+      "price": 1080000,
+      "lat": 47.59108,
+      "lon": -122.13128,
+      "cluster": 3
+    },
+    {
+      "id": "KC-02556",
+      "district": "Seattle",
+      "zip": "98118",
+      "beds": 3,
+      "baths": 2.75,
+      "sqft": 3890,
+      "grade": 8,
+      "price": 1080000,
+      "lat": 47.54455,
+      "lon": -122.26568,
+      "cluster": 3
+    },
+    {
+      "id": "KC-13022",
+      "district": "Seattle",
+      "zip": "98102",
+      "beds": 3,
+      "baths": 1.5,
+      "sqft": 1960,
+      "grade": 9,
+      "price": 1080000,
+      "lat": 47.64025,
+      "lon": -122.31765,
+      "cluster": 3
+    },
+    {
+      "id": "KC-18576",
+      "district": "Snoqualmie",
+      "zip": "98065",
+      "beds": 3,
+      "baths": 2.5,
+      "sqft": 2000,
+      "grade": 8,
+      "price": 440000,
+      "lat": 47.51704,
+      "lon": -121.87383,
+      "cluster": 4
+    },
+    {
+      "id": "KC-06180",
+      "district": "King County",
+      "zip": "98045",
+      "beds": 3,
+      "baths": 2.25,
+      "sqft": 1680,
+      "grade": 8,
+      "price": 440000,
+      "lat": 47.46686,
+      "lon": -121.76502,
+      "cluster": 4
+    },
+    {
+      "id": "KC-18488",
+      "district": "Snoqualmie",
+      "zip": "98065",
+      "beds": 3,
+      "baths": 2.5,
+      "sqft": 2230,
+      "grade": 7,
+      "price": 440000,
+      "lat": 47.53081,
+      "lon": -121.84707,
+      "cluster": 4
+    },
+    {
+      "id": "KC-16771",
+      "district": "Federal Way",
+      "zip": "98003",
+      "beds": 3,
+      "baths": 2.5,
+      "sqft": 1940,
+      "grade": 8,
+      "price": 270000,
+      "lat": 47.26581,
+      "lon": -122.31306,
+      "cluster": 5
+    },
+    {
+      "id": "KC-09286",
+      "district": "Des Moines",
+      "zip": "98198",
+      "beds": 3,
+      "baths": 2.5,
+      "sqft": 1660,
+      "grade": 7,
+      "price": 270000,
+      "lat": 47.375,
+      "lon": -122.30385,
+      "cluster": 5
+    },
+    {
+      "id": "KC-00208",
+      "district": "Federal Way",
+      "zip": "98023",
+      "beds": 3,
+      "baths": 2.0,
+      "sqft": 2330,
+      "grade": 7,
+      "price": 270000,
+      "lat": 47.29584,
+      "lon": -122.36798,
+      "cluster": 5
+    }
+  ]
+}

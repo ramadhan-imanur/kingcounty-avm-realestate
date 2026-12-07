@@ -17,9 +17,26 @@ env/
 .idea/
 *.log
 
-# Unused Raw Datasets from Harvard Dataverse (keep only 02_king_county_real_estate)
+# Unused Raw Datasets & Archived Large Assets
 data/raw/01_world_management_survey/
 data/raw/03_texas_liability_insurance/
 data/raw/04_classic_car_auction_2025/
 data/raw/05_customer_satisfaction_korea_2024/
+arsip/unused_raw_datasets/
+arsip/web_design_figcraft/
+arsip/web_screenshots/
+arsip/stitch_handoff/
+
+# LaTeX intermediate build artifacts
+*.aux
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+reports/.sumber/.build/
+
 

@@ -1,0 +1,149 @@
+<div class="page-intro">
+  <div class="page-intro-copy">
+    <div class="page-intro-actions">
+      <span class="badge badge-accent mono">Audit Metrik Model &amp; Ekonometrika</span>
+      <span class="badge badge-warning mono">COD &amp; Ratio Pass · PRD/PRB Perlu Kalibrasi</span>
+    </div>
+    <h2>Audit Evaluasi Model &amp; Validasi Ekonometrika</h2>
+    <p class="lead">Evaluasi out-of-sample (20% holdout, N = 4.550), uji kepatuhan IAAO Ratio Studies, dan diagnostik residual pada model produksi HistGradientBoosting Regressor.</p>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Coefficient of Dispersion (COD)</span>
+      <span class="badge badge-positive mono">PASS</span>
+    </div>
+    <div>
+      <div id="audit-cod-val" class="kpi-value mono">13.49%</div>
+      <p class="text-caption">Dispersi rasio prediksi vs harga jual</p>
+    </div>
+    <div class="kpi-foot"><span>Ambang IAAO</span><strong class="mono text-positive">&lt;= 15.0%</strong></div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Price-Related Differential (PRD)</span>
+      <span class="badge badge-warning mono">REGRESIF</span>
+    </div>
+    <div>
+      <div id="audit-prd-val" class="kpi-value mono">1.0490</div>
+      <p class="text-caption">Ekuitas vertikal antar strata harga</p>
+    </div>
+    <div class="kpi-foot"><span>Rentang IAAO</span><strong class="mono text-warning">0.98–1.03 (&gt;1.03)</strong></div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Price-Related Bias (PRB)</span>
+      <span class="badge badge-warning mono">KALIBRASI</span>
+    </div>
+    <div>
+      <div id="audit-prb-val" class="kpi-value mono">-0.0654</div>
+      <p class="text-caption">Kemiringan bias relatif terhadap harga</p>
+    </div>
+    <div class="kpi-foot"><span>Rentang IAAO</span><strong class="mono text-warning">-0.05 s/d +0.05</strong></div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Akurasi Holdout Test</span>
+      <span class="badge badge-positive mono">HOLDOUT</span>
+    </div>
+    <div>
+      <div id="audit-r2-val" class="kpi-value mono">R² 0.8848</div>
+      <p class="text-caption">Variansi log-harga terjelaskan</p>
+    </div>
+    <div class="kpi-foot"><span>MAPE / MAE</span><strong id="audit-mape-mae" class="mono text-positive">13.39% ($72,329)</strong></div>
+  </div>
+</div>
+
+<div class="card stack-sm">
+  <div class="card-header">
+    <div>
+      <h3>Scorecard Komparasi 7 Algoritma Regresi</h3>
+      <p class="text-caption">Evaluasi test set 20% holdout (N = 4.550) lintas model linier terregularisasi dan ensemble pohon.</p>
+    </div>
+    <span class="badge badge-neutral mono">Target: ln(SalePrice)</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Algoritma Model</th>
+          <th scope="col">Paradigma</th>
+          <th scope="col" class="col-num">R² (Log)</th>
+          <th scope="col" class="col-num">RMSE (Log)</th>
+          <th scope="col" class="col-num">MAPE</th>
+          <th scope="col" class="col-num">MAE (USD)</th>
+          <th scope="col" class="col-center">Status</th>
+        </tr>
+      </thead>
+      <tbody id="audit-benchmark-body">
+        <tr><td colspan="7" class="text-caption">Memuat scorecard model…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card stack-md">
+  <div class="card-header">
+    <div>
+      <h3>Uji Diagnostik Residual Ekonometrika</h3>
+      <p class="text-caption">Hasil pengukuran aktual pada residual log-harga set uji (homoskedastisitas, cakupan galat, dan uji normalitas Jarque-Bera).</p>
+    </div>
+    <span id="audit-bp-badge" class="badge badge-positive mono">Breusch-Pagan p = 0.2768</span>
+  </div>
+
+  <div class="grid-3">
+    <div class="diag-card">
+      <div class="meta-row"><strong>1. Homoskedastisitas Residual</strong><span id="diag-bp-tag" class="badge badge-positive mono">p = 0.2768</span></div>
+      <div class="diag-plot">
+        <svg width="100%" height="100%" viewBox="0 0 300 150" aria-hidden="true" focusable="false">
+          <line x1="16" y1="75" x2="274" y2="75" stroke="#006948" stroke-width="1.5" stroke-dasharray="4 3"></line>
+          <line x1="16" y1="30" x2="274" y2="30" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"></line>
+          <line x1="16" y1="120" x2="274" y2="120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2"></line>
+          <text x="278" y="34" fill="#475569" font-size="9" font-family="'JetBrains Mono', monospace">+2σ</text>
+          <text x="278" y="78" fill="#006948" font-size="9" font-family="'JetBrains Mono', monospace">0</text>
+          <text x="278" y="123" fill="#475569" font-size="9" font-family="'JetBrains Mono', monospace">-2σ</text>
+          <circle cx="42" cy="72" r="2.5" fill="#0369a1"></circle><circle cx="66" cy="84" r="2.5" fill="#0369a1"></circle>
+          <circle cx="90" cy="68" r="2.5" fill="#0369a1"></circle><circle cx="114" cy="91" r="2.5" fill="#0369a1"></circle>
+          <circle cx="138" cy="73" r="2.5" fill="#0369a1"></circle><circle cx="162" cy="64" r="2.5" fill="#0369a1"></circle>
+          <circle cx="186" cy="88" r="2.5" fill="#0369a1"></circle><circle cx="210" cy="77" r="2.5" fill="#0369a1"></circle>
+          <circle cx="234" cy="69" r="2.5" fill="#0369a1"></circle><circle cx="258" cy="83" r="2.5" fill="#0369a1"></circle>
+        </svg>
+      </div>
+      <p id="diag-bp-text" class="text-caption">Korelasi kuadrat residual vs prediksi R² = 0.00026 (p = 0.2768 &gt; 0.05); tidak ditemukan bukti heteroskedastisitas sistemik.</p>
+    </div>
+
+    <div class="diag-card">
+      <div class="meta-row"><strong>2. Cakupan Galat Relatif (CDF)</strong><span id="diag-cdf-tag" class="badge badge-info mono">55.58% &lt; 10%</span></div>
+      <div class="diag-plot">
+        <svg width="100%" height="100%" viewBox="0 0 300 150" aria-hidden="true" focusable="false">
+          <line x1="30" y1="130" x2="280" y2="130" stroke="#94a3b8" stroke-width="1"></line>
+          <line x1="30" y1="18" x2="30" y2="130" stroke="#94a3b8" stroke-width="1"></line>
+          <path d="M 30 130 Q 75 110 115 68 T 185 45 L 275 24" fill="none" stroke="#006948" stroke-width="2.5"></path>
+          <line x1="115" y1="18" x2="115" y2="130" stroke="#9a5b00" stroke-width="1" stroke-dasharray="3 2"></line>
+          <circle cx="115" cy="68" r="3.5" fill="#9a5b00"></circle>
+          <text x="122" y="66" fill="#9a5b00" font-size="9" font-family="'JetBrains Mono', monospace">55.58% &lt;= 10%</text>
+          <circle cx="170" cy="49" r="3.5" fill="#0369a1"></circle>
+          <text x="176" y="47" fill="#0369a1" font-size="9" font-family="'JetBrains Mono', monospace">71.69% &lt;= 15%</text>
+        </svg>
+      </div>
+      <p id="diag-cdf-text" class="text-caption">Pada test set, 55.58% prediksi berada dalam batas galat 10% dan 71.69% berada dalam batas galat 15%.</p>
+    </div>
+
+    <div class="diag-card">
+      <div class="meta-row"><strong>3. Distribusi &amp; Normalitas Residual</strong><span id="diag-qq-tag" class="badge badge-warning mono">Skew -1.18</span></div>
+      <div class="diag-plot">
+        <svg width="100%" height="100%" viewBox="0 0 300 150" aria-hidden="true" focusable="false">
+          <line x1="30" y1="125" x2="270" y2="25" stroke="#be123c" stroke-width="1.5" stroke-dasharray="4 3"></line>
+          <path d="M 38 136 Q 80 106 150 75 T 262 34" fill="none" stroke="#006948" stroke-width="2.5"></path>
+          <text x="128" y="114" fill="#9a5b00" font-size="9" font-family="'JetBrains Mono', monospace">Kurtosis +12.83 (JB p=0.0)</text>
+        </svg>
+      </div>
+      <p id="diag-qq-text" class="text-caption">Residual ber-skew -1.1796 dengan kurtosis berlebih 12.8306 (Jarque-Bera p = 0.0), sehingga selang P10–P90 memakai kuantil konformal empiris alih-alih asumsi normal.</p>
+    </div>
+  </div>
+</div>

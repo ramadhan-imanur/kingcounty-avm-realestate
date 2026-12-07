@@ -1,9 +1,9 @@
 /**
- * Renovation ROI Simulator Controller
- * Value-add simulations, cost-benefit modeling, and projected appreciation
+ * Renovation ROI Simulator Controller (<= 150 LOC)
+ * Format USD seragam, sanitasi input numerik, dan pengumuman screen-reader.
  */
 
-import { formatCurrency, animateValue, debounce } from '../../core/config.js';
+import { formatCurrency, formatSignedCurrency, animateValue, debounce } from '../../core/config.js';
 import { store } from '../../core/state.js';
 
 const RENOVATION_UPGRADES = Object.freeze([
@@ -12,30 +12,41 @@ const RENOVATION_UPGRADES = Object.freeze([
   { id: 'renov-basement', cost: 36000, valueGain: 52000 },
   { id: 'renov-deck', cost: 16000, valueGain: 22500 },
   { id: 'renov-grade', cost: 65000, valueGain: 125000 },
-  { id: 'renov-energy', cost: 15000, valueGain: 19500 }
+  { id: 'renov-energy', cost: 15000, valueGain: 19500 },
 ]);
+
+function sanitizeBaseValue(raw) {
+  const num = parseFloat(raw);
+  if (Number.isNaN(num)) return 650000;
+  return Math.min(15000000, Math.max(50000, num));
+}
+
+const announceRenovation = debounce((projectedVal, netProfit, roiPct) => {
+  const liveEl = document.getElementById('renov-live-status');
+  if (liveEl) {
+    liveEl.textContent = `Nilai proyeksi ${formatCurrency(projectedVal)}, ekuitas bersih ${formatSignedCurrency(netProfit)}, ROI ${roiPct} persen.`;
+  }
+}, 400);
 
 export function initRenovationSimulator() {
   const baseValueInput = document.getElementById('renov-base-value');
   const checkboxes = document.querySelectorAll('.renov-toggle');
-
   if (!checkboxes.length) return;
 
   const debouncedCalc = debounce(calculateRenovationROI, 40);
+  checkboxes.forEach(cb => cb.addEventListener('change', debouncedCalc));
 
-  checkboxes.forEach(cb => {
-    cb.addEventListener('change', debouncedCalc);
+  baseValueInput?.addEventListener('input', debouncedCalc);
+  baseValueInput?.addEventListener('blur', () => {
+    baseValueInput.value = String(sanitizeBaseValue(baseValueInput.value));
+    calculateRenovationROI();
   });
-
-  if (baseValueInput) {
-    baseValueInput.addEventListener('input', debouncedCalc);
-  }
 
   calculateRenovationROI();
 }
 
 export function calculateRenovationROI() {
-  const baseVal = parseFloat(document.getElementById('renov-base-value')?.value || 650000);
+  const baseVal = sanitizeBaseValue(document.getElementById('renov-base-value')?.value || '650000');
   let totalCost = 0;
   let totalAppreciation = 0;
 
@@ -53,30 +64,25 @@ export function calculateRenovationROI() {
 
   store.set('renovation', { baseValue: baseVal, totalCost, totalAppreciation, netProfit, roiPct, projectedVal });
 
-  requestAnimationFrame(() => {
-    const totalCostEl = document.getElementById('renov-total-cost');
-    const appreciationEl = document.getElementById('renov-total-appreciation');
-    const netProfitEl = document.getElementById('renov-net-profit');
-    const roiBadgeEl = document.getElementById('renov-roi-badge');
-    const projectedValEl = document.getElementById('renov-projected-val');
+  const totalCostEl = document.getElementById('renov-total-cost');
+  const appreciationEl = document.getElementById('renov-total-appreciation');
+  const netProfitEl = document.getElementById('renov-net-profit');
+  const roiBadgeEl = document.getElementById('renov-roi-badge');
+  const projectedValEl = document.getElementById('renov-projected-val');
 
-    if (totalCostEl) totalCostEl.textContent = formatCurrency(totalCost);
-    if (appreciationEl) appreciationEl.textContent = formatCurrency(totalAppreciation);
+  if (totalCostEl) totalCostEl.textContent = formatCurrency(totalCost);
+  if (appreciationEl) appreciationEl.textContent = formatSignedCurrency(totalAppreciation);
 
-    if (netProfitEl) {
-      netProfitEl.textContent = (netProfit >= 0 ? '+' : '') + formatCurrency(netProfit);
-      netProfitEl.className = netProfit >= 0
-        ? 'text-2xl font-bold font-mono text-shap-positive'
-        : 'text-2xl font-bold font-mono text-shap-negative';
-    }
+  if (netProfitEl) {
+    netProfitEl.textContent = formatSignedCurrency(netProfit);
+    netProfitEl.className = netProfit >= 0 ? 'mono text-positive' : 'mono text-negative';
+  }
 
-    if (roiBadgeEl) {
-      roiBadgeEl.textContent = `${roiPct}% ROI Gross`;
-      roiBadgeEl.className = roiPct >= 120
-        ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300'
-        : 'px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 border border-sky-300';
-    }
+  if (roiBadgeEl) {
+    roiBadgeEl.textContent = `${roiPct}% ROI Gross`;
+    roiBadgeEl.className = roiPct >= 120 ? 'badge badge-positive mono' : 'badge badge-info mono';
+  }
 
-    if (projectedValEl) animateValue(projectedValEl, projectedVal);
-  });
+  if (projectedValEl) animateValue(projectedValEl, projectedVal);
+  announceRenovation(projectedVal, netProfit, roiPct);
 }

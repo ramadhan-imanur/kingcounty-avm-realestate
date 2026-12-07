@@ -27,19 +27,21 @@ def clean_and_process_data(raw_path, output_path=None):
     for col in text_cols:
         df[col] = df[col].astype(str).str.strip()
 
-    # 3. Imputasi Spasial untuk Missing ZipCode menggunakan KNN
-    missing_zip_mask = df['ZipCode'].isnull() | (df['ZipCode'] == 'nan') | (df['ZipCode'] == '')
-    known_zip = df[~missing_zip_mask].copy()
-    known_zip['ZipClean'] = known_zip['ZipCode'].str[:5]
-    
+    # 3. Imputasi Spasial untuk Missing/Invalid ZipCode (wajib 5 digit numerik)
+    zip_str = df['ZipCode'].astype(str).str.strip().str.replace(r'\.0$', '', regex=True)
+    valid_zip_mask = zip_str.str.match(r'^\d{5}$', na=False)
+    missing_zip_mask = ~valid_zip_mask
+    known_zip = df[valid_zip_mask].copy()
+    known_zip['ZipClean'] = zip_str[valid_zip_mask]
+
     if missing_zip_mask.sum() > 0:
-        print(f"Melakukan imputasi spasial KNN untuk {missing_zip_mask.sum():,} baris ZipCode kosong...")
+        print(f"Melakukan imputasi spasial KNN untuk {missing_zip_mask.sum():,} baris ZipCode kosong/tidak valid...")
         knn = KNeighborsClassifier(n_neighbors=3, weights='distance')
         knn.fit(known_zip[['X', 'Y']], known_zip['ZipClean'])
         imputed_zips = knn.predict(df.loc[missing_zip_mask, ['X', 'Y']])
-        df.loc[missing_zip_mask, 'ZipCode'] = imputed_zips
-    
-    df['ZipCode'] = df['ZipCode'].astype(str).str[:5]
+        zip_str.loc[missing_zip_mask] = imputed_zips
+
+    df['ZipCode'] = zip_str.str[:5]
 
     # 4. Konversi Koordinat Spasial ke Latitude & Longitude WGS84
     print("Mengonversi koordinat spasial WA North ke Latitude dan Longitude WGS84...")

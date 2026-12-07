@@ -1,86 +1,90 @@
 /* ==========================================================================
-   AERIS SPATIAL VALUATION - MAP VIEWPORT & VISUAL AMBIENCE
-   Google Stitch Project: 612066658549398949
+   RESPONSIVE SPATIAL MAP & SUBMARKET DETAIL DOCK (<= 150 LOC)
+   Percentage-projected keyboard-accessible <button> markers (0 clipping).
    ========================================================================== */
 
-/* Map Viewport & Carto Points */
-.map-container {
+.map-stage {
   position: relative;
   width: 100%;
-  min-height: 480px;
-  border-radius: var(--radius-xl);
+  aspect-ratio: 16 / 10;
+  min-height: 15.5rem;
+  max-height: 28rem;
+  background: #e9f1f7;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #f1f5f9;
 }
 
+.map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-markers { position: absolute; inset: 0; }
+
+/* Native <button> marker: 44px touch / 32px desktop hit target (WCAG 2.5.8 AA) */
 .map-point {
   position: absolute;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
-}
-
-.map-point:hover {
-  transform: scale(1.6);
-  z-index: 20;
-}
-
-/* Custom Scrollbar for Inner Workspace Scroll */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  transform: translate(-50%, -50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
   background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.55);
-}
-
-/* Ambient Background Blobs (Soft Spatial Glow) */
-.ambient-glow-1 {
-  position: fixed;
-  top: 5%;
-  left: 8%;
-  width: 420px;
-  height: 420px;
-  background: rgba(167, 243, 208, 0.32);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  z-index: -10;
 }
 
-.ambient-glow-2 {
-  position: fixed;
-  bottom: 8%;
-  right: 10%;
-  width: 460px;
-  height: 460px;
-  background: rgba(186, 230, 253, 0.35);
+@media (pointer: fine) {
+  .map-point { width: 2rem; height: 2rem; }
+}
+
+.map-point::after {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
-  filter: blur(90px);
-  pointer-events: none;
-  z-index: -10;
+  background: var(--marker-color, var(--accent-primary));
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
-/* Print Friendly Overrides */
-@media print {
-  body {
-    background: #ffffff !important;
-  }
-  .glass-chassis {
-    box-shadow: none !important;
-    border: none !important;
-  }
-  aside, header {
-    display: none !important;
-  }
+.map-point[aria-pressed="true"] { z-index: 15; }
+.map-point[aria-pressed="true"]::after {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 3px rgba(0, 105, 72, 0.3), 0 2px 6px rgba(15, 23, 42, 0.4);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .map-point:hover { z-index: 20; }
+  .map-point:hover::after { transform: scale(1.35); }
+}
+
+/* Detail dock below map stage so it never occludes markers */
+.map-detail-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.875rem 1rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.map-detail-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.legend-item { display: inline-flex; align-items: center; gap: 0.375rem; white-space: nowrap; }
+.legend-swatch { width: 0.75rem; height: 0.75rem; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(15, 23, 42, 0.2); }

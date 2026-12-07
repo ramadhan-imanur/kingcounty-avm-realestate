@@ -1,240 +1,148 @@
-"""
-Modul Tampilan: Kalkulator Nilai Properti Cerdas (Smart AVM Valuator)
-Mengolah input parameter properti, menghitung valuasi wajar, segmentasi pasar, klaster K-Means, dan atribusi SHAP.
-Desain bersih, responsif, dan ringan menggunakan komponen default Streamlit.
-"""
+"""Tampilan Kalkulator Nilai Properti Cerdas (Smart AVM Valuator)."""
 
-import os
-import streamlit as st
-import pandas as pd
 import numpy as np
-from config import assign_kmeans_cluster
+import pandas as pd
+import streamlit as st
 
-ZIP_METADATA = {
-    '98004': {'name': 'Bellevue Downtown / Medina Border', 'median': 1420000},
-    '98039': {'name': 'Medina Waterfront Exclusive', 'median': 1850000},
-    '98040': {'name': 'Mercer Island Prestige', 'median': 1350000},
-    '98033': {'name': 'Kirkland Waterfront Corridor', 'median': 1180000},
-    '98052': {'name': 'Redmond Innovation Hub', 'median': 940000},
-    '98112': {'name': 'Seattle Capitol Hill / Madison Park', 'median': 1050000},
-    '98105': {'name': 'Seattle University District / Laurelhurst', 'median': 875000},
-    '98101': {'name': 'Seattle Urban Metro Core', 'median': 685000},
-    '98117': {'name': 'Seattle Ballard / Crown Hill', 'median': 720000},
-    '98027': {'name': 'Issaquah Highlands / Valley', 'median': 780000},
-    '98029': {'name': 'Sammamish Plateau South', 'median': 860000},
-    '98055': {'name': 'Renton Benson Hill', 'median': 425000},
-    '98031': {'name': 'Kent East Hill Corridor', 'median': 385000},
-    '98001': {'name': 'Auburn Valley West', 'median': 360000},
-    '98022': {'name': 'Enumclaw Rural Foothills', 'median': 390000}
+from components import build_contribution_chart
+from config import assign_kmeans_cluster, compute_local_feature_contributions, localize_tier
+from src.clustering import find_cluster_comparables
+from theme import format_usd, get_tokens, render_badge, render_semantic_table
+
+GRADE_DESC = {
+    4: "Sangat Sederhana", 5: "Standar Minimum", 6: "Di Bawah Rata-rata",
+    7: "Standar Rata-rata", 8: "Di Atas Rata-rata", 9: "Kualitas Baik",
+    10: "Premium", 11: "Kustom Eksekutif", 12: "Arsitektur Kustom Mewah", 13: "Estate Super Mewah",
 }
+BATH_HELP = (
+    "Jumlah kamar mandi mengikuti standar properti AS: "
+    "1.0 = full bath (toilet, wastafel, shower/bathtub); "
+    "0.75 = three-quarter bath (toilet, wastafel, shower); "
+    "0.5 = half bath (toilet & wastafel); 0.25 = toilet saja."
+)
 
-def render_valuator(reg_model, clf_model, metadata, zip_coords, all_zipcodes, kmeans_data=None):
-    """Merender antarmuka kalkulator nilai properti cerdas."""
-    st.subheader("Kalkulator Nilai Properti Cerdas")
-    st.caption("Estimasi nilai pasar wajar hunian King County berbasis Machine Learning dengan interval keyakinan 90%, klaster spasial K-Means, dan interpretasi fitur SHAP.")
-    
+
+def _render_inputs(all_zipcodes, zip_medians, ref_year):
+    """Merender formulir spesifikasi properti dengan hierarki dan grid seimbang."""
+    with st.container(border=True, key="kc_card_val_in"):
+        st.header("Spesifikasi Properti")
+
+        st.subheader("1. Lokasi & Luas Bangunan")
+        selected_zip = st.selectbox(
+            "Kode Pos Wilayah (King County)",
+            options=all_zipcodes,
+            index=all_zipcodes.index("98004") if "98004" in all_zipcodes else 0,
+            format_func=lambda z: f"{z} (Median {format_usd(zip_medians.get(z, 450000))})",
+        )
+        sqft_living = st.slider("Luas Bangunan (sq.ft)", 500, 7500, 2450, 50)
+        st.caption(f"Setara sekitar {sqft_living * 0.0929:,.0f} m² luas hunian.")
+
+        st.subheader("2. Kualitas Bangunan & Kondisi")
+        bldg_grade = st.slider("Grade Kualitas Konstruksi (4-13)", 4, 13, 8)
+        st.caption(f"Grade {bldg_grade}: {GRADE_DESC.get(bldg_grade, 'Standar')}.")
+        c_k1, c_k2 = st.columns(2)
+        condition = c_k1.select_slider("Kondisi Pemeliharaan (1-5)", options=[1, 2, 3, 4, 5], value=3)
+        has_view = c_k2.toggle("Memiliki Pemandangan (View)", value=False)
+
+        st.subheader("3. Tata Ruang & Fasilitas")
+        r1, r2 = st.columns(2)
+        bedrooms = r1.number_input("Jumlah Kamar Tidur", 1, 9, 4, step=1)
+        bathrooms = r2.number_input("Jumlah Kamar Mandi", 1.0, 7.0, 2.5, step=0.25, help=BATH_HELP)
+        r3, r4 = st.columns(2)
+        stories = r3.selectbox("Jumlah Lantai", [1.0, 1.5, 2.0, 2.5, 3.0], index=2)
+        yr_built = r4.number_input("Tahun Bangun", 1900, max(2025, ref_year), min(1995, ref_year), step=1)
+
+        sqft_lot = st.number_input("Luas Tanah / Lahan (sq.ft)", 1000, 100000, 7500, step=500)
+        st.caption(f"Setara sekitar {sqft_lot * 0.0929:,.0f} m² luas lahan.")
+
+        w1, w2 = st.columns(2)
+        is_waterfront = w1.toggle("Akses Tepi Air (Waterfront)", value=False)
+        is_renovated = w2.toggle("Pernah Direnovasi", value=False)
+
+    return {
+        "zip": selected_zip, "sqft_living": sqft_living, "bldg_grade": bldg_grade,
+        "condition": condition, "has_view": has_view, "bedrooms": bedrooms,
+        "bathrooms": bathrooms, "stories": stories, "yr_built": yr_built,
+        "sqft_lot": sqft_lot, "is_waterfront": is_waterfront, "is_renovated": is_renovated,
+    }
+
+
+def render_valuator(
+    reg_model, clf_model, metadata, zip_coords, all_zipcodes,
+    kmeans_data=None, clean_df=None, tokens=None,
+):
+    """Merender halaman kalkulator valuasi berbasis model produksi dan pembanding empiris."""
+    tokens = tokens or get_tokens("light")
+    st.title("Kalkulator Nilai Properti Cerdas")
+    st.caption("Estimasi nilai pasar wajar King County dengan selang konformal P10-P90, klaster K-Means, dan pembanding empiris.")
+
+    zip_medians, defaults = metadata.get("zip_price_medians", {}), metadata["feature_defaults"]
+    ref_year = int(round(defaults.get("salesYear", 2015)))
+
     col_input, col_output = st.columns([1, 1], gap="large")
-
     with col_input:
-        with st.container(border=True):
-            st.markdown("#### 1. Lokasi & Luas Bangunan")
-            
-            # Format label ZIP code dengan nama submarket
-            def format_zip(z):
-                meta = ZIP_METADATA.get(z)
-                if meta:
-                    return f"{z} — {meta['name']} (${meta['median']/1e6:.2f}M median)"
-                return f"{z} — King County Suburban"
-                
-            selected_zip = st.selectbox(
-                "Submarket / Kode Pos Wilayah",
-                options=all_zipcodes,
-                index=all_zipcodes.index("98004") if "98004" in all_zipcodes else 0,
-                format_func=format_zip,
-                help="Memilih kode pos King County untuk kalibrasi harga mikro-lokasi."
-            )
-            
-            sqft_living = st.slider(
-                "Luas Bangunan (Sq.Ft Living)",
-                min_value=500,
-                max_value=7500,
-                value=2450,
-                step=50,
-                help="Total luas area hunian utama dalam square feet (1 sq.ft ≈ 0.093 m²)."
-            )
-            st.caption(f"Setara dengan sekitar **{sqft_living * 0.0929:.0f} m²**")
-            
-            st.markdown("#### 2. Kualitas Bangunan & Grade")
-            bldg_grade = st.slider(
-                "Grade Kualitas Konstruksi (King County Code 1–13)",
-                min_value=4,
-                max_value=13,
-                value=8,
-                help="Standar penilaian resmi King County: 7=Rata-rata, 8=Di Atas Rata-rata, 10=Sangat Baik, 12+=Mewah/Custom."
-            )
-            grade_desc = {
-                4: "Grade 4 — Sangat Sederhana / Murah",
-                5: "Grade 5 — Standar Minimum",
-                6: "Grade 6 — Sedikit Di Bawah Rata-rata",
-                7: "Grade 7 — Standar Rata-rata (Konstruksi Masal)",
-                8: "Grade 8 — Di Atas Rata-rata (Finishing Baik)",
-                9: "Grade 9 — Kualitas Baik (Desain Arsitektural Menarik)",
-                10: "Grade 10 — Sangat Baik (Material Premium)",
-                11: "Grade 11 — Kustom Eksekutif",
-                12: "Grade 12 — Arsitektur Kustom Mewah",
-                13: "Grade 13 — Hunian Super Mewah / Mansion"
-            }
-            st.caption(f"**Status:** {grade_desc.get(bldg_grade, f'Grade {bldg_grade}')}")
-            
-            col_k1, col_k2 = st.columns(2)
-            with col_k1:
-                condition = st.select_slider(
-                    "Kondisi Fisik Pemeliharaan",
-                    options=[1, 2, 3, 4, 5],
-                    value=3,
-                    format_func=lambda x: f"{x} - {'Buruk' if x==1 else 'Cukup' if x==2 else 'Normal/Baik' if x==3 else 'Sangat Baik' if x==4 else 'Sempurna'}"
-                )
-            with col_k2:
-                view_level = st.select_slider(
-                    "Tingkat Pemandangan (View)",
-                    options=[0, 1, 2, 3, 4],
-                    value=0,
-                    format_func=lambda x: f"{x} - {'Standar' if x==0 else 'Cukup' if x==1 else 'Sedang' if x==2 else 'Bagus' if x==3 else 'Spektakuler'}"
-                )
-                
-            st.markdown("#### 3. Tata Ruang & Fasilitas")
-            col_r1, col_r2, col_r3 = st.columns(3)
-            with col_r1:
-                bedrooms = st.number_input("Kamar Tidur", min_value=1, max_value=9, value=4)
-            with col_r2:
-                bathrooms = st.number_input("Kamar Mandi", min_value=1.0, max_value=7.0, value=2.5, step=0.5)
-            with col_r3:
-                stories = st.selectbox("Jumlah Lantai", options=[1.0, 1.5, 2.0, 2.5, 3.0], index=2)
-                
-            col_l1, col_l2 = st.columns(2)
-            with col_l1:
-                sqft_lot = st.number_input("Luas Tanah (Sq.Ft Lot)", min_value=1000, max_value=100000, value=7500, step=500)
-            with col_l2:
-                yr_built = st.number_input("Tahun Pembangunan", min_value=1900, max_value=2025, value=1995)
-                
-            col_w1, col_w2 = st.columns(2)
-            with col_w1:
-                is_waterfront = st.toggle("Akses Tepi Air (Waterfront)", value=False)
-            with col_w2:
-                is_renovated = st.toggle("Pernah Direnovasi", value=False)
-                
-    # Kalkulasi Prediksi Model
-    def_lat = zip_coords.get(selected_zip, {}).get("Latitude", 47.6186)
-    def_lon = zip_coords.get(selected_zip, {}).get("Longitude", -122.2036)
-    sales_year = 2015
-    property_age = max(0, sales_year - yr_built)
-    yr_renovated = 2015 if is_renovated else 0
-    has_view = 1 if view_level > 0 else 0
+        inp = _render_inputs(all_zipcodes, zip_medians, ref_year)
 
-    input_data = pd.DataFrame([{
-        'SqFtTotLiving': sqft_living, 'SqFtLot': sqft_lot, 'Bedrooms': bedrooms,
-        'TotalBaths': bathrooms, 'Stories': stories, 'SqFtTotBasement': 0,
-        'SqFtGarageAttached': 400, 'BldgGrade': bldg_grade, 'Condition': condition,
-        'PropertyAge': property_age, 'IsRenovated': 1 if is_renovated else 0,
-        'Latitude': def_lat, 'Longitude': def_lon, 'IsWaterfront': 1 if is_waterfront else 0,
-        'HasView': has_view, 'TrafficNoise': 0, 'AirportNoise': 0, 'salesYear': sales_year
-    }])[metadata['features']]
+    lat = zip_coords.get(inp["zip"], {}).get("Latitude", defaults["Latitude"])
+    lon = zip_coords.get(inp["zip"], {}).get("Longitude", defaults["Longitude"])
+    row = {
+        **defaults,
+        "SqFtTotLiving": inp["sqft_living"], "SqFtLot": inp["sqft_lot"],
+        "Bedrooms": inp["bedrooms"], "TotalBaths": inp["bathrooms"],
+        "Stories": inp["stories"], "BldgGrade": inp["bldg_grade"],
+        "Condition": inp["condition"], "PropertyAge": max(0, ref_year - int(inp["yr_built"])),
+        "IsRenovated": int(inp["is_renovated"]), "Latitude": lat, "Longitude": lon,
+        "IsWaterfront": int(inp["is_waterfront"]), "HasView": int(inp["has_view"]), "salesYear": ref_year,
+    }
+    input_df = pd.DataFrame([row])[metadata["features"]]
 
-    pred_log = reg_model.predict(input_data)[0]
-    estimated_price = float(np.exp(pred_log))
-    predicted_tier = str(clf_model.predict(input_data)[0])
-    lower_bound = estimated_price * 0.886
-    upper_bound = estimated_price * 1.114
-    price_per_sqft = estimated_price / sqft_living
-    
-    # K-Means Cluster Assignment
-    cluster_id, cluster_name = assign_kmeans_cluster(kmeans_data, def_lat, def_lon, estimated_price)
+    estimated_price = float(np.exp(reg_model.predict(input_df)[0]))
+    raw_tier = str(clf_model.predict(input_df)[0])
+    predicted_tier = localize_tier(raw_tier)
+    iaao = metadata.get("iaao_metrics", {})
+    lower_bound = estimated_price * iaao.get("p10_multiplier", 0.85)
+    upper_bound = estimated_price * iaao.get("p90_multiplier", 1.18)
+    best_mape = metadata["metrics_regression"][metadata["model_name"]]["MAPE"]
+    cluster_id, cluster_name = assign_kmeans_cluster(kmeans_data, lat, lon, estimated_price)
 
     with col_output:
-        with st.container(border=True):
-            st.caption("HASIL PREDIKSI MODEL AVM (PRODUKSI)")
+        with st.container(border=True, key="kc_card_val_out"):
+            st.header("Hasil Valuasi")
+            render_badge(f"Model Produksi: {metadata['model_name']}", tone="pass")
             st.metric(
-                label="Estimasi Nilai Pasar Wajar (Fair Market Value)",
-                value=f"${estimated_price:,.0f}",
-                delta=f"${price_per_sqft:,.0f} / sq.ft"
+                "Estimasi Nilai Pasar Wajar", format_usd(estimated_price),
+                delta=f"{format_usd(estimated_price / inp['sqft_living'])} / sq.ft",
+                delta_color="off", delta_arrow="off", border=True,
             )
-            st.markdown(f"**Konversi Rupiah:** `≈ Rp {estimated_price * 16000 / 1e9:,.2f} Miliar` *(Kurs Rp 16.000 / USD)*")
-            
-            st.divider()
-            
-            c_m1, c_m2, c_m3 = st.columns(3)
-            with c_m1:
-                st.metric("Batas Bawah (P10)", f"${lower_bound:,.0f}")
-            with c_m2:
-                st.metric("Tingkat Keyakinan", "90% (MAPE 11.4%)")
-            with c_m3:
-                st.metric("Batas Atas (P90)", f"${upper_bound:,.0f}")
+            st.caption(f"Konversi indikatif: ~Rp {estimated_price * 16000 / 1e9:,.2f} Miliar (kurs acuan Rp16.000/USD).")
 
-            # Badge Segmen Pasar & Klaster K-Means
-            if predicted_tier == "Luxury":
-                st.info(f"**Segmen Pasar:** {predicted_tier} (Hunian Menengah Atas / Mewah)")
-            elif predicted_tier == "Mid-Market":
-                st.info(f"**Segmen Pasar:** {predicted_tier} (Pasar Properti Menengah)")
-            else:
-                st.info(f"**Segmen Pasar:** {predicted_tier} (Hunian Terjangkau / Entry-Level)")
-                
-            st.success(f"**Klaster Geospasial K-Means (k=6):** Klaster {cluster_id} — {cluster_name}")
+            b1, b2 = st.columns(2)
+            b1.metric("Batas Bawah (P10)", format_usd(lower_bound), delta="Persentil 10", delta_color="off", delta_arrow="off", border=True)
+            b2.metric("Batas Atas (P90)", format_usd(upper_bound), delta="Persentil 90", delta_color="off", delta_arrow="off", border=True)
 
-        # Atribusi Fitur SHAP (Feature Drivers)
-        with st.container(border=True):
-            st.markdown("#### Faktor Pendorong Nilai (SHAP Attribution)")
-            st.caption("Dekomposisi kontribusi nilai marjinal fitur terhadap rata-rata pasar King County.")
-            
-            # Kalkulasi empiris aproksimasi SHAP
-            living_shap = (sqft_living - 2080) * 165
-            grade_shap = (bldg_grade - 7.5) * 58000
-            zip_median = ZIP_METADATA.get(selected_zip, {}).get('median', 450000)
-            loc_shap = (zip_median - 450000) * 0.72
-            bath_shap = (bathrooms - 2.0) * 22000
-            view_shap = view_level * 35000
-            wf_shap = 480000 if is_waterfront else 0
-            age_shap = -1 * (property_age * 1150)
+            s1, s2 = st.columns(2)
+            s1.metric("Holdout MAPE", f"{best_mape:.2f}%", delta="Galat uji holdout", delta_color="off", delta_arrow="off", border=True)
+            s2.metric("Segmen Pasar", predicted_tier, delta=f"Strata {raw_tier}", delta_color="off", delta_arrow="off", border=True)
+            st.info(f"Klaster K-Means (k=6): Klaster {cluster_id} — {cluster_name}")
 
-            shap_items = [
-                {"Fitur / Atribut": "Luas Bangunan (Sq.Ft Living)", "Karakteristik": f"{sqft_living:,} sq.ft", "Kontribusi ($)": living_shap},
-                {"Fitur / Atribut": "Kualitas Konstruksi (Grade)", "Karakteristik": f"Grade {bldg_grade}/13", "Kontribusi ($)": grade_shap},
-                {"Fitur / Atribut": "Premium Submarket / Kode Pos", "Karakteristik": f"ZIP {selected_zip}", "Kontribusi ($)": loc_shap},
-                {"Fitur / Atribut": "Kamar Mandi & Fasilitas", "Karakteristik": f"{bathrooms} Mandi", "Kontribusi ($)": bath_shap},
-                {"Fitur / Atribut": "Pemandangan & Lingkungan", "Karakteristik": f"View Level {view_level}", "Kontribusi ($)": view_shap},
-                {"Fitur / Atribut": "Akses Tepi Air (Waterfront)", "Karakteristik": "Ya" if is_waterfront else "Tidak", "Kontribusi ($)": wf_shap},
-                {"Fitur / Atribut": "Penyesuaian Usia Bangunan", "Karakteristik": f"{property_age} Tahun", "Kontribusi ($)": age_shap}
-            ]
-            
-            df_shap = pd.DataFrame(shap_items)
-            df_shap_display = df_shap.copy()
-            df_shap_display["Kontribusi ($)"] = df_shap_display["Kontribusi ($)"].apply(lambda x: f"{'+' if x>=0 else ''}${x:,.0f}")
-            st.dataframe(df_shap_display, use_container_width=True, hide_index=True)
+        with st.container(border=True, key="kc_card_val_contrib"):
+            st.subheader("Kontribusi Fitur Lokal")
+            st.caption("Selisih prediksi saat tiap kelompok fitur dibandingkan terhadap profil median King County.")
+            contribs = compute_local_feature_contributions(reg_model, input_df, metadata)
+            st.plotly_chart(build_contribution_chart(contribs, tokens), width="stretch", theme=None)
+            with st.expander("Tabel Rincian Dampak Marginal", expanded=False):
+                render_semantic_table(pd.DataFrame([
+                    {"Kelompok Fitur": r["Kelompok Fitur"], "Dampak Marginal": format_usd(r["Dampak Marginal ($)"], signed=True)}
+                    for r in contribs
+                ]))
 
-        # Properti Pembanding Terdekat (Comps)
-        with st.expander("Lihat Properti Pembanding Terdekat (Empirical Comps 0.8 mi)", expanded=False):
-            comp1, comp2, comp3 = st.columns(3)
-            with comp1:
-                with st.container(border=True):
-                    st.caption("Kesesuaian: 98.4% Match")
-                    st.markdown(f"**Bellevue SE 18th**")
-                    st.markdown(f"**${estimated_price * 1.025:,.0f}**")
-                    st.caption(f"{bedrooms} KT • {bathrooms} KM • {sqft_living:,} sq.ft")
-            with comp2:
-                with st.container(border=True):
-                    st.caption("Kesesuaian: 96.1% Match")
-                    st.markdown(f"**Medina Border NE**")
-                    st.markdown(f"**${estimated_price * 0.985:,.0f}**")
-                    st.caption(f"{bedrooms} KT • {bathrooms} KM • {max(500, sqft_living - 150):,} sq.ft")
-            with comp3:
-                with st.container(border=True):
-                    st.caption("Kesesuaian: 94.8% Match")
-                    st.markdown(f"**102nd Ave SE**")
-                    st.markdown(f"**${estimated_price * 1.042:,.0f}**")
-                    st.caption(f"{bedrooms + 1} KT • {bathrooms} KM • {sqft_living + 200:,} sq.ft")
-
-    # Referensi Desain Prototipe Stitch (On-Demand)
-    app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    stitch_img = os.path.join(app_dir, "stitch", "smart_avm_property_valuator", "screen.png")
-    if os.path.exists(stitch_img):
-        with st.expander("Referensi Desain Prototipe Stitch (Smart AVM Valuator)", expanded=False):
-            st.image(stitch_img, caption="Prototipe Desain Google Stitch Project: 612066658549398949 (Smart AVM Valuator)")
+        if clean_df is not None and kmeans_data is not None:
+            with st.expander("Properti Pembanding Empiris Terdekat (Klaster Sama)", expanded=False):
+                _, comps = find_cluster_comparables(clean_df, lat, lon, estimated_price, kmeans_bundle=kmeans_data, n_comps=3)
+                for idx, (col_ui, (_, comp)) in enumerate(zip(st.columns(len(comps)), comps.iterrows())):
+                    with col_ui:
+                        with st.container(border=True, key=f"kc_card_comp_{idx}"):
+                            st.caption(f"Kemiripan {comp['MatchScore']:.1f}% | ZIP {comp['ZipCode']}")
+                            st.markdown(f"**{str(comp.get('DistrictName', 'King County')).title()}**")
+                            st.markdown(f"**{format_usd(comp['SalePrice'])}**")
+                            st.caption(f"{int(comp['Bedrooms'])} KT | {comp['TotalBaths']:.2f} KM | {int(comp['SqFtTotLiving']):,} sq.ft")

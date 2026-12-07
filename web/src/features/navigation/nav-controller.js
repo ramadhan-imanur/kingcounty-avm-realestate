@@ -1,6 +1,6 @@
 /**
- * Aeris Navigation & Desktop Chassis Controller
- * Tab routing, URL hash synchronization, and responsive drawer state
+ * Accessible Navigation & Collapsible Sidebar Controller (<= 150 LOC)
+ * Mengikuti pola ARIA APG Tabs (roving tabindex + arrow keys) dan SPA Vercel routing.
  */
 
 import { store } from '../../core/state.js';
@@ -10,105 +10,122 @@ const TAB_ALIASES = Object.freeze({
   kalkulator: 'tab-valuator',
   market: 'tab-market',
   pasar: 'tab-market',
+  'jelajah-pasar': 'tab-market',
   renovation: 'tab-renovation',
   renovasi: 'tab-renovation',
   audit: 'tab-audit',
-  kualitas: 'tab-audit'
+  kualitas: 'tab-audit',
+  'audit-model': 'tab-audit',
 });
 
-export function initNavigation() {
-  const navLinks = document.querySelectorAll('aside [data-tab-target]');
-  const tabs = document.querySelectorAll('.tab-content');
+const TAB_TITLES = Object.freeze({
+  'tab-valuator': 'Kalkulator Nilai — KingCounty-AVM',
+  'tab-market': 'Jelajah Pasar — KingCounty-AVM',
+  'tab-renovation': 'Simulasi Renovasi — KingCounty-AVM',
+  'tab-audit': 'Kualitas & Audit Model — KingCounty-AVM',
+});
 
-  function switchTab(targetId, updateUrl = false) {
-    tabs.forEach(tab => tab.classList.remove('active'));
+function resolveInitialTab() {
+  let hash = window.location.hash.replace('#', '').toLowerCase();
+  if (TAB_ALIASES[hash]) hash = TAB_ALIASES[hash];
+  if (hash && document.getElementById(hash)) return hash;
 
-    navLinks.forEach(link => {
-      link.classList.remove('active', 'bg-emerald-600', 'text-white', 'shadow-md', 'shadow-emerald-700/20');
-      if (!link.classList.contains('active')) {
-        link.classList.add('text-slate-600', 'hover:bg-white/60');
-      }
-    });
-
-    const selectedTab = document.getElementById(targetId);
-    if (selectedTab) selectedTab.classList.add('active');
-
-    navLinks.forEach(link => {
-      if (link.getAttribute('data-tab-target') === targetId) {
-        link.classList.add('active', 'bg-emerald-600', 'text-white', 'shadow-md', 'shadow-emerald-700/20');
-        link.classList.remove('text-slate-600', 'hover:bg-white/60');
-      }
-    });
-
-    window.scrollTo(0, 0);
-    const mainWorkspace = document.querySelector('main');
-    if (mainWorkspace) mainWorkspace.scrollTop = 0;
-
-    if (updateUrl && window.location.protocol !== 'file:') {
-      try {
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, null, '#' + targetId);
-        }
-      } catch (err) {}
-    }
-
-    store.set('activeTab', targetId);
-    window.scrollTo(0, 0);
+  const seg = window.location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '').toLowerCase();
+  if (TAB_ALIASES[seg] && document.getElementById(TAB_ALIASES[seg])) {
+    return TAB_ALIASES[seg];
   }
+  return document.body.getAttribute('data-default-tab') || 'tab-valuator';
+}
+
+export function activateTabById(targetId, updateUrl = true) {
+  const navLinks = Array.from(document.querySelectorAll('#main-sidebar [data-tab-target]'));
+  const panels = document.querySelectorAll('.tab-panel');
+
+  panels.forEach(panel => {
+    const isTarget = panel.id === targetId;
+    panel.classList.toggle('active', isTarget);
+    panel.hidden = !isTarget;
+  });
 
   navLinks.forEach(link => {
+    const isActive = link.getAttribute('data-tab-target') === targetId;
+    link.classList.toggle('active', isActive);
+    link.setAttribute('aria-selected', String(isActive));
+    link.setAttribute('tabindex', isActive ? '0' : '-1');
+  });
+
+  if (TAB_TITLES[targetId]) document.title = TAB_TITLES[targetId];
+
+  const mainWorkspace = document.getElementById('main-content');
+  if (mainWorkspace) mainWorkspace.scrollTop = 0;
+  window.scrollTo(0, 0);
+
+  if (updateUrl && window.location.protocol !== 'file:') {
+    try {
+      window.history?.replaceState?.(null, '', `#${targetId}`);
+    } catch (_err) {}
+  }
+  store.set('activeTab', targetId);
+}
+
+export function initNavigation() {
+  const navLinks = Array.from(document.querySelectorAll('#main-sidebar [data-tab-target]'));
+
+  navLinks.forEach((link, idx) => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const target = link.getAttribute('data-tab-target');
-      switchTab(target, true);
+      activateTabById(link.getAttribute('data-tab-target'), true);
+    });
+
+    link.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (idx + 1) % navLinks.length;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (idx - 1 + navLinks.length) % navLinks.length;
+      if (e.key === 'Home') nextIdx = 0;
+      if (e.key === 'End') nextIdx = navLinks.length - 1;
+      if (nextIdx !== null) {
+        e.preventDefault();
+        const nextLink = navLinks[nextIdx];
+        activateTabById(nextLink.getAttribute('data-tab-target'), true);
+        nextLink.focus();
+      }
     });
   });
 
-  let hash = window.location.hash.replace('#', '');
-  if (TAB_ALIASES[hash]) hash = TAB_ALIASES[hash];
+  window.addEventListener('hashchange', () => {
+    activateTabById(resolveInitialTab(), false);
+  });
 
-  const bodyDefault = document.body.getAttribute('data-default-tab') || 'tab-valuator';
-  if (hash && document.getElementById(hash)) {
-    switchTab(hash, false);
-  } else {
-    switchTab(bodyDefault, false);
-  }
+  activateTabById(resolveInitialTab(), false);
 }
 
 export function initSidebarToggle() {
   const body = document.body;
   const toggleBtn = document.getElementById('sidebar-toggle-btn');
-  const closeBtn = document.getElementById('sidebar-close-btn');
-  const reopenFloatBtn = document.getElementById('sidebar-reopen-float-btn');
   const toggleText = document.getElementById('sidebar-toggle-text');
 
   function setSidebarState(collapsed) {
-    if (collapsed) {
-      body.classList.add('sidebar-collapsed');
-      if (toggleText) toggleText.textContent = 'Buka Menu';
-      if (toggleBtn) {
-        toggleBtn.setAttribute('title', 'Buka Menu Utama (Desktop)');
-        toggleBtn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-      }
-      try { localStorage.setItem('kingcounty_sidebar_collapsed', 'true'); } catch (e) {}
-    } else {
-      body.classList.remove('sidebar-collapsed');
-      if (toggleText) toggleText.textContent = 'Tutup Menu';
-      if (toggleBtn) {
-        toggleBtn.setAttribute('title', 'Tutup Menu Utama (Desktop)');
-        toggleBtn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-      }
-      try { localStorage.setItem('kingcounty_sidebar_collapsed', 'false'); } catch (e) {}
+    body.classList.toggle('sidebar-collapsed', collapsed);
+    if (toggleText) toggleText.textContent = collapsed ? 'Buka Menu' : 'Tutup Menu';
+    if (toggleBtn) {
+      const label = collapsed ? 'Buka menu navigasi' : 'Tutup menu navigasi';
+      toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      toggleBtn.setAttribute('aria-label', label);
+      toggleBtn.setAttribute('title', label);
     }
+    try { localStorage.setItem('kingcounty_sidebar_collapsed', String(collapsed)); } catch (_e) {}
     store.set('isSidebarCollapsed', collapsed);
   }
 
-  if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.preventDefault(); setSidebarState(!body.classList.contains('sidebar-collapsed')); });
-  if (closeBtn) closeBtn.addEventListener('click', (e) => { e.preventDefault(); setSidebarState(true); });
-  if (reopenFloatBtn) reopenFloatBtn.addEventListener('click', (e) => { e.preventDefault(); setSidebarState(false); });
+  toggleBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    setSidebarState(!body.classList.contains('sidebar-collapsed'));
+  });
 
   try {
-    const saved = localStorage.getItem('kingcounty_sidebar_collapsed');
-    if (saved === 'true' && window.innerWidth >= 768) setSidebarState(true);
-  } catch (e) {}
+    const saved = localStorage.getItem('kingcounty_sidebar_collapsed') === 'true';
+    setSidebarState(saved && window.innerWidth >= 900);
+  } catch (_e) {
+    setSidebarState(false);
+  }
 }

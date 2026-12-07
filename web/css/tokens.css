@@ -1,0 +1,95 @@
+/* ==========================================================================
+   KINGCOUNTY-AVM — EDITORIAL ANALYTICAL LIGHT TOKENS (WCAG 2.2 AA)
+   Single canonical semantic token contract.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #f4f7fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #edf2f7;
+  --bg-hover: #e6eef5;
+  --bg-inset: #f8fafc;
+  --bg-dark: #004d35;
+  --bg-dark-elevated: #003b28;
+
+  /* Text (all >= 4.5:1 on white, subtle, and canvas) */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-on-accent: #ffffff;
+  --text-on-dark: #f8fafc;
+  --text-on-dark-muted: #cceee0;
+
+  /* Borders (control borders >= 3.0:1 on white per WCAG 1.4.11) */
+  --border-subtle: #d5dee8;
+  --border-control: #64748b;
+  --border-strong: #475569;
+  --border-dark: rgba(255, 255, 255, 0.22);
+
+  /* Primary Accent — Deep Forest Emerald (6.74:1 with white text) */
+  --accent-primary: #006948;
+  --accent-hover: #00553a;
+  --accent-tint: #e6f4ef;
+  --accent-border: #5ca88e;
+  --focus-ring: #006948;
+
+  /* Semantic Status (all >= 4.5:1 text contrast on surface & tint) */
+  --status-positive: #047857;
+  --status-positive-bg: #ecfdf5;
+  --status-positive-border: #6ee7b7;
+
+  --status-warning: #9a5b00;
+  --status-warning-bg: #fef6e6;
+  --status-warning-border: #e5b869;
+
+  --status-negative: #be123c;
+  --status-negative-bg: #fff1f2;
+  --status-negative-border: #fda4af;
+
+  --status-info: #0369a1;
+  --status-info-bg: #eff6ff;
+  --status-info-border: #93c5fd;
+
+  /* Market Tiers (institutional palette, no neon/violet AI-slop) */
+  --tier-entry: #0f766e;
+  --tier-entry-bg: #ecfefc;
+  --tier-entry-border: #5eead4;
+
+  --tier-mid: #0369a1;
+  --tier-mid-bg: #eff6ff;
+  --tier-mid-border: #93c5fd;
+
+  --tier-luxury: #1e3a5f;
+  --tier-luxury-bg: #eef2f7;
+  --tier-luxury-border: #94a3b8;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale (4px / 8px rhythm) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Radius Scale */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  /* Motion (Emil Kowalski crisp dashboard timing) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 140ms;
+  --dur-mid: 180ms;
+}

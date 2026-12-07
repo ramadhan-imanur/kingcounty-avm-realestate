@@ -1,23 +1,16 @@
-# Exclude Python backend and model binaries from Vercel static build
-/app/
-/src/
-/models/
-/notebooks/
-/data/
-/reports/
-/venv/
-/env/
-/.venv/
-/.streamlit/
-/requirements.txt
+# Exclude non-web project artifacts from Vercel deployments
+app/
+arsip/
+data/
+models/
+notebooks/
+reports/
+src/
+tests/
+.streamlit/
+*.pdf
+*.pptx
 *.py
-*.pyc
-*.ipynb
-*.joblib
-*.pkl
-
-# Explicitly ensure web/ and web/src/ are included in Vercel deployment
-!/web/
-!/web/**
-!web/src/
-!web/src/**
+*.md
+.env
+requirements.txt

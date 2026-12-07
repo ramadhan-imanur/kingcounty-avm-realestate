@@ -1,0 +1,139 @@
+<section id="tab-renovation" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-renovation">
+  <div class="page-intro">
+    <div class="page-intro-copy">
+      <span class="badge badge-accent mono">Value-Add Remodeling Simulator</span>
+      <h2>Simulasi Renovasi &amp; Nilai Tambah Properti</h2>
+      <p class="lead">Perbandingan estimasi biaya modal renovasi terhadap proyeksi kenaikan nilai pasar berdasarkan elastisitas atribut fisik properti King County.</p>
+    </div>
+
+    <div class="field-group" style="min-width: 14rem;">
+      <label class="field-label" for="renov-base-value">Nilai Rumah Saat Ini (USD)</label>
+      <input type="number" id="renov-base-value" name="renov_base_value" value="650000" min="50000" max="15000000" step="10000" inputmode="numeric" class="input-control mono">
+    </div>
+  </div>
+
+  <div class="grid-12">
+    <div class="span-7 stack-sm" role="group" aria-label="Pilihan paket renovasi">
+      <label class="renov-option" for="renov-bath">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-bath" name="renov_bath" class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Tambah 1 Kamar Mandi Penuh (Full Bath)</strong><br>
+            <span class="text-caption">Instalasi sanitasi lengkap, shower, dan wastafel baru.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $24,000</span><br>
+          <strong class="text-positive">+Valuasi: $38,500 (160% ROI)</strong>
+        </span>
+      </label>
+
+      <label class="renov-option" for="renov-kitchen">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-kitchen" name="renov_kitchen" checked class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Renovasi Dapur Modern (Chef's Kitchen)</strong><br>
+            <span class="text-caption">Meja quartz, island bar, kabinet kustom, dan peralatan stainless steel.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $48,000</span><br>
+          <strong class="text-positive">+Valuasi: $72,000 (150% ROI)</strong>
+        </span>
+      </label>
+
+      <label class="renov-option" for="renov-basement">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-basement" name="renov_basement" class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Finishing Ruang Bawah Tanah (Daylight Basement)</strong><br>
+            <span class="text-caption">Menambah +600 sq.ft ruang hunian berizin untuk area keluarga.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $36,000</span><br>
+          <strong class="text-positive">+Valuasi: $52,000 (144% ROI)</strong>
+        </span>
+      </label>
+
+      <label class="renov-option" for="renov-deck">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-deck" name="renov_deck" class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Dek Kayu Komposit &amp; Ruang Terbuka</strong><br>
+            <span class="text-caption">Area dek luar ruang 300 sq.ft dengan pagar kaca tempered.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $16,000</span><br>
+          <strong class="text-positive">+Valuasi: $22,500 (141% ROI)</strong>
+        </span>
+      </label>
+
+      <label class="renov-option" for="renov-grade">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-grade" name="renov_grade" class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Peningkatan Grade Arsitektural (+1 Tingkat)</strong><br>
+            <span class="text-caption">Pembaruan fasad, lantai hardwood, dan detail arsitektur interior.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $65,000</span><br>
+          <strong class="text-positive">+Valuasi: $125,000 (192% ROI)</strong>
+        </span>
+      </label>
+
+      <label class="renov-option" for="renov-energy">
+        <span class="renov-option-left">
+          <input type="checkbox" id="renov-energy" name="renov_energy" class="renov-toggle renov-checkbox">
+          <span>
+            <strong class="text-sm">Efisiensi Energi &amp; Heat Pump HVAC</strong><br>
+            <span class="text-caption">Sistem pemanas inverter dan peningkatan insulasi atap.</span>
+          </span>
+        </span>
+        <span class="renov-numbers">
+          <span class="text-muted">Biaya: $15,000</span><br>
+          <strong class="text-positive">+Valuasi: $19,500 (130% ROI)</strong>
+        </span>
+      </label>
+    </div>
+
+    <div class="span-5 stack-md">
+      <div class="card card-featured stack-md">
+        <div class="card-header">
+          <h3>Proyeksi Ekuitas Tambahan</h3>
+          <span id="renov-roi-badge" class="badge badge-positive mono">150% ROI Gross</span>
+        </div>
+
+        <div id="renov-live-status" class="sr-only" role="status" aria-live="polite"></div>
+
+        <div class="stack-sm text-sm">
+          <div class="meta-row">
+            <span class="text-secondary">Estimasi Total Biaya Modal</span>
+            <strong id="renov-total-cost" class="mono">$48,000</strong>
+          </div>
+          <div class="meta-row">
+            <span class="text-secondary">Proyeksi Kenaikan Nilai Rumah</span>
+            <strong id="renov-total-appreciation" class="mono text-positive">+$72,000</strong>
+          </div>
+          <div class="cluster-row">
+            <strong>Keuntungan Ekuitas Bersih</strong>
+            <strong id="renov-net-profit" class="mono text-positive" style="font-size: 1.25rem;">+$24,000</strong>
+          </div>
+        </div>
+
+        <div class="projected-box">
+          <span class="text-xs mono" style="color: var(--text-on-dark-muted);">Estimasi Nilai Setelah Renovasi</span>
+          <div id="renov-projected-val" class="projected-val mono">$722,000</div>
+          <span class="text-xs" style="color: var(--text-on-dark-muted);">Simulasi berbasis asumsi biaya standar King County; bukan penilaian appraisal resmi.</span>
+        </div>
+      </div>
+
+      <div class="card stack-sm">
+        <h3>Catatan Interpretasi</h3>
+        <p class="text-xs text-secondary">Pada model hedonik King County, variabel <code class="code-inline">BldgGrade</code> (ΔR² = 0.1591) dan <code class="code-inline">SqFtTotLiving</code> (ΔR² = 0.1849) memberi kontribusi margin nilai tambah terbesar dibanding penambahan sekat kamar tidur tanpa perluasan lantai.</p>
+      </div>
+    </div>
+  </div>
+</section>

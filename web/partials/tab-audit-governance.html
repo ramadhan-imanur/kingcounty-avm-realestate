@@ -1,0 +1,129 @@
+<div class="card stack-sm">
+  <div class="card-header">
+    <div>
+      <h3>Evaluasi Rasio IAAO per Strata Harga Pasar</h3>
+      <p class="text-caption">Assessment-to-Sale Ratio, COD, PRD, dan MAPE terukur pada tiga strata harga holdout.</p>
+    </div>
+    <span class="badge badge-neutral mono">IAAO Ratio Study</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Strata Harga</th>
+          <th scope="col" class="col-num">Jumlah Sampel</th>
+          <th scope="col" class="col-num">Median Rasio</th>
+          <th scope="col" class="col-num">COD</th>
+          <th scope="col" class="col-num">PRD</th>
+          <th scope="col" class="col-num">MAPE</th>
+        </tr>
+      </thead>
+      <tbody id="audit-strata-body">
+        <tr><td colspan="6" class="text-caption">Memuat evaluasi strata IAAO…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card stack-md">
+  <div class="card-header">
+    <div>
+      <h3>Segmentasi Unsupervised: K-Means Mikromarket (k = 6)</h3>
+      <p class="text-caption">Profil 6 klaster geospasial berdasarkan koordinat lintang, bujur, dan harga transaksi empiris.</p>
+    </div>
+    <span id="audit-silhouette-badge" class="badge badge-accent mono">Silhouette: 0.3120</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Klaster</th>
+          <th scope="col">Karakteristik Geospasial</th>
+          <th scope="col">Centroid</th>
+          <th scope="col" class="col-num">Harga Median</th>
+          <th scope="col" class="col-num">Unit</th>
+          <th scope="col" class="col-num">Porsi</th>
+        </tr>
+      </thead>
+      <tbody id="audit-clusters-body">
+        <tr><td colspan="6" class="text-caption">Memuat profil klaster K-Means…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="audit-cluster-ledger" class="grid-4"></div>
+</div>
+
+<div class="grid-12">
+  <div class="span-7 card stack-sm">
+    <div class="card-header">
+      <div>
+        <h3>Peringkat Kepentingan Fitur Global (Permutation Importance)</h3>
+        <p class="text-caption">Penurunan R² test saat setiap fitur diacak (5-repeat holdout).</p>
+      </div>
+      <span class="text-caption mono">ΔR² Holdout</span>
+    </div>
+    <div id="audit-importance-list" class="stack-sm text-xs"></div>
+  </div>
+
+  <div class="span-5 stack-md">
+    <div class="card stack-sm">
+      <div class="card-header">
+        <h3>Validasi Silang &amp; Generalisasi Spasial</h3>
+        <span id="audit-cv-std" class="text-caption mono">Std R² = 0.0095</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Skema Uji</th>
+              <th scope="col" class="col-num">R² (Log)</th>
+              <th scope="col" class="col-num">MAPE / Catatan</th>
+            </tr>
+          </thead>
+          <tbody id="audit-cv-body">
+            <tr><td>Holdout 80/20 (n = 4,550)</td><td class="col-num">0.8848</td><td class="col-num">13.39%</td></tr>
+            <tr><td>5-Fold Stratified CV</td><td class="col-num">0.8801</td><td class="col-num">±0.0095</td></tr>
+            <tr><td>5-Fold Spatial GroupKFold</td><td class="col-num">0.8483</td><td class="col-num">Unseen ZIP</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card stack-sm">
+      <h3>Faktor Smearing Duan</h3>
+      <p class="text-xs text-secondary">Transformasi balik dari <code class="code-inline">ln(SalePrice)</code> menerapkan faktor koreksi non-parametrik Duan sebesar <strong id="audit-duan-val" class="mono">1.02163</strong> untuk mengurangi bias eksponensiasi.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card stack-md">
+  <div class="card-header">
+    <div>
+      <h3>Rekomendasi Teknis Kalibrasi Model</h3>
+      <p class="text-caption">Tindak lanjut terukur berbasis temuan audit IAAO dan uji normalitas residual.</p>
+    </div>
+    <span class="badge badge-neutral mono">Governance Notes</span>
+  </div>
+  <div class="grid-2">
+    <div class="rec-card">
+      <div class="meta-row"><strong>1. Kalibrasi Vertikal Segmen Luxury</strong><span class="badge badge-warning mono">PRIORITAS TINGGI</span></div>
+      <p class="text-xs text-secondary">Segmen Luxury mencatat median rasio 0.9413 dibanding Entry-Level 1.0185, mendorong PRD = 1.0490 (&gt;1.03) dan PRB = -0.0654.</p>
+      <div class="rec-action">Uji pembobotan sampel berbasis strata harga atau model terpisah untuk properti tepi air bernilai tinggi dengan interaksi <code class="code-inline">BldgGrade * IsWaterfront</code>.</div>
+    </div>
+    <div class="rec-card">
+      <div class="meta-row"><strong>2. Penguatan Generalisasi Spasial</strong><span class="badge badge-info mono">PRIORITAS SEDANG</span></div>
+      <p class="text-xs text-secondary">Spatial GroupKFold pada kode pos baru turun 0.0365 poin dari holdout (0.8848 ke 0.8483), menandakan variasi mikro-spasial tersisa.</p>
+      <div class="rec-action">Tambahkan fitur lag spasial berbasis k-tetangga terdekat yang dihitung ketat di dalam tiap fold pelatihan untuk mencegah kebocoran target.</div>
+    </div>
+    <div class="rec-card">
+      <div class="meta-row"><strong>3. Penanganan Ekor Berat Residual</strong><span class="badge badge-info mono">PRIORITAS SEDANG</span></div>
+      <p class="text-xs text-secondary">Uji Jarque-Bera (p = 0.0) dengan kurtosis berlebih 12.8306 dan skew -1.1796 menunjukkan keberadaan outlier ekstrem di kedua ekor.</p>
+      <div class="rec-action">Pertahankan selang prediksi konformal empiris (bebas asumsi distribusi) dan evaluasi fungsi kerugian Huber atau L1 untuk ketahanan outlier.</div>
+    </div>
+    <div class="rec-card">
+      <div class="meta-row"><strong>4. Pembaruan Periodik Data Transaksi</strong><span class="badge badge-neutral mono">OPERASIONAL</span></div>
+      <p class="text-xs text-secondary">Korpus saat ini bersumber dari arsip historis Harvard Dataverse King County sehingga belum mencerminkan pergeseran tingkat suku bunga terbaru.</p>
+      <div class="rec-action">Jadwalkan retraining berkala saat arsip King County Department of Assessments terbaru tersedia dan evaluasi stabilitas COD lintas waktu.</div>
+    </div>
+  </div>
+</div>

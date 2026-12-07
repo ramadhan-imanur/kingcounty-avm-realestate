@@ -1,0 +1,76 @@
+<div class="page-intro">
+  <div class="page-intro-copy">
+    <span class="badge badge-info mono">King County Department of Assessments</span>
+    <h2>Jelajah Pasar &amp; Peta Spasial Submarket</h2>
+    <p class="lead">Distribusi harga jual, median harga per kaki persegi, dan 6 klaster mikromarket K-Means dari 22.748 transaksi hunian tunggal terverifikasi.</p>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Total Rumah Terjual</span>
+      <span class="badge badge-positive">Terverifikasi</span>
+    </div>
+    <div>
+      <div id="kpi-total-units" class="kpi-value mono">22,748</div>
+      <p class="text-caption">Transaksi tunggal King County</p>
+    </div>
+    <div class="kpi-foot">
+      <span>Train / Holdout</span>
+      <strong id="kpi-split-counts" class="mono">18,198 / 4,550</strong>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Harga Tengah (Median)</span>
+      <span class="badge badge-neutral mono">USD</span>
+    </div>
+    <div>
+      <div id="kpi-median-price" class="kpi-value mono">$450,000</div>
+      <p class="text-caption">Nilai patokan pasar regional</p>
+    </div>
+    <div class="kpi-foot">
+      <span>Klasifikasi Tier</span>
+      <strong id="kpi-clf-acc" class="mono">87.78% Akurasi</strong>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Median per Luas</span>
+      <span class="badge badge-info mono">Per Sq.Ft</span>
+    </div>
+    <div>
+      <div id="kpi-median-ppsqft" class="kpi-value mono">$240</div>
+      <p class="text-caption">Harga median per kaki persegi</p>
+    </div>
+    <div class="kpi-foot">
+      <span>Bellevue 98004: <strong class="mono">$450</strong></span>
+      <span>Seattle 98105: <strong class="mono">$378</strong></span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Distribusi Segmen</span>
+      <span class="badge badge-neutral">3 Tier</span>
+    </div>
+    <div class="stack-sm">
+      <div id="kpi-tier-values" class="tier-split-values mono">
+        <span style="color: var(--tier-entry);">31.8%</span>
+        <span class="text-muted">/</span>
+        <span style="color: var(--tier-mid);">47.2%</span>
+        <span class="text-muted">/</span>
+        <span style="color: var(--tier-luxury);">21.0%</span>
+      </div>
+      <p class="text-caption">Entry · Mid-Market · Luxury</p>
+    </div>
+    <div class="tier-bar" aria-label="Proporsi segmen Entry 31.8 persen, Mid-Market 47.2 persen, Luxury 21.0 persen">
+      <div id="bar-tier-entry" class="tier-seg-entry" style="width: 31.8%;"></div>
+      <div id="bar-tier-mid" class="tier-seg-mid" style="width: 47.2%;"></div>
+      <div id="bar-tier-luxury" class="tier-seg-luxury" style="width: 21.0%;"></div>
+    </div>
+  </div>
+</div>

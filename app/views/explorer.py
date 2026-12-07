@@ -1,134 +1,103 @@
-"""
-Modul Tampilan: Jelajah Pasar & Sebaran Spasial (Market Explorer)
-Menyajikan analisis spasial, ringkasan KPI pasar, peta sebaran geografis, dan perbandingan submarket King County.
-Desain 100% native Streamlit: ringan, cepat, dan responsif.
-"""
+"""Tampilan Jelajah Pasar & Sebaran Spasial (Market Explorer)."""
 
-import os
-import streamlit as st
 import pandas as pd
+import streamlit as st
+
+from components import build_spatial_map
+from config import TIER_RAW_MAP, localize_tier
+from theme import format_usd, get_tokens, render_semantic_table
 
 
-def render_explorer(clean_df):
-    """
-    Merender halaman penjelajah pasar dan sebaran spasial properti King County.
-    """
+def render_explorer(clean_df, tokens=None):
+    """Merender halaman penjelajah pasar dan sebaran spasial King County."""
+    tokens = tokens or get_tokens("light")
     st.title("Jelajah Pasar & Sebaran Spasial")
-    st.caption("Peta kepadatan transaksi, distribusi harga per square foot, dan komparasi submarket regional.")
+    st.caption("Sebaran transaksi terverifikasi, distribusi harga per sq.ft, dan komparasi submarket aktual.")
 
-    # 4 Top KPI Metric Cards (Native Streamlit)
+    ppsf = (
+        clean_df["PricePerSqFt"].median()
+        if "PricePerSqFt" in clean_df.columns
+        else (clean_df["SalePrice"] / clean_df["SqFtTotLiving"]).median()
+    )
     k1, k2, k3, k4 = st.columns(4)
-    with k1:
-        st.metric(
-            label="Total Transaksi Dianalisis",
-            value=f"{len(clean_df):,}",
-            delta="100% Validated Deeds"
-        )
-    with k2:
-        median_price = clean_df['SalePrice'].median()
-        st.metric(
-            label="Median Harga Pasar",
-            value=f"${median_price:,.0f}",
-            delta="King County Benchmark"
-        )
-    with k3:
-        median_ppsf = clean_df['PricePerSqFt'].median() if 'PricePerSqFt' in clean_df.columns else (clean_df['SalePrice'] / clean_df['SqFtTotLiving']).median()
-        st.metric(
-            label="Median Harga / Sq.Ft",
-            value=f"${median_ppsf:,.0f}",
-            delta="Standard Footprint"
-        )
-    with k4:
-        median_sqft = clean_df['SqFtTotLiving'].median()
-        st.metric(
-            label="Median Luas Bangunan",
-            value=f"{median_sqft:,.0f} sqft",
-            delta=f"Lot: {clean_df['SqFtLot'].median():,.0f} sqft"
-        )
+    k1.metric("Total Transaksi Bersih", f"{len(clean_df):,}", delta="Harga >= $50,000", delta_color="off", delta_arrow="off", border=True)
+    k2.metric("Median Harga Pasar", format_usd(clean_df["SalePrice"].median()), delta="Wilayah King County", delta_color="off", delta_arrow="off", border=True)
+    k3.metric("Median Harga / sq.ft", format_usd(ppsf), delta="Data aktual", delta_color="off", delta_arrow="off", border=True)
+    k4.metric("Median Luas Bangunan", f"{clean_df['SqFtTotLiving'].median():,.0f} sq.ft", delta=f"Lahan: {clean_df['SqFtLot'].median():,.0f} sq.ft", delta_color="off", delta_arrow="off", border=True)
 
     st.divider()
+    with st.container(border=True, key="kc_card_exp_filter"):
+        st.header("Filter & Parameter Penjelajahan")
+        f1, f2, f3, f4 = st.columns([3, 3, 3, 2])
+        raw_tiers = [t for t in ["Entry-Level", "Mid-Market", "Luxury"] if t in clean_df["PropertyTier"].values]
+        tier_labels = [localize_tier(t) for t in raw_tiers]
+        sel_tier_labels = f1.multiselect("Strata Nilai (Tier)", tier_labels, default=tier_labels)
+        sel_tiers = [TIER_RAW_MAP.get(lbl, lbl) for lbl in sel_tier_labels]
 
-    # Filter Controls
-    st.subheader("Filter & Parameter Penjelajahan")
-    f_col1, f_col2, f_col3, f_col4 = st.columns(4)
-    with f_col1:
-        tier_options = ['Entry-Level', 'Mid-Market', 'Luxury']
-        avail_tiers = [t for t in tier_options if t in clean_df['PropertyTier'].values] if 'PropertyTier' in clean_df.columns else tier_options
-        tier_sel = st.multiselect("Strata Nilai (Tier)", avail_tiers, default=avail_tiers)
+        price_range = f2.slider("Rentang Harga (USD)", 50000, 3000000, (100000, 1600000), step=50000, format="$%d")
+        bed_choices = sorted([int(b) for b in clean_df["Bedrooms"].dropna().unique() if 1 <= b <= 7])
+        selected_beds = f3.multiselect("Jumlah Kamar Tidur", bed_choices, default=bed_choices[:4])
+        only_water = f4.toggle("Tepi Air Saja", value=False)
 
-    with f_col2:
-        min_p = int(clean_df['SalePrice'].min())
-        max_p = int(clean_df['SalePrice'].max())
-        price_range = st.slider("Rentang Harga ($)", 50000, 3000000, (100000, 1600000), step=50000)
-
-    with f_col3:
-        bed_choices = sorted([int(b) for b in clean_df['Bedrooms'].dropna().unique() if 1 <= b <= 7])
-        selected_beds = st.multiselect("Kamar Tidur", bed_choices, default=bed_choices[:4])
-
-    with f_col4:
-        only_water = st.toggle("Tepi Air Saja (Waterfront)", value=False)
-
-    # Filter DataFrame
-    mask = (
-        (clean_df['SalePrice'] >= price_range[0]) &
-        (clean_df['SalePrice'] <= price_range[1])
-    )
-    if 'PropertyTier' in clean_df.columns and tier_sel:
-        mask &= clean_df['PropertyTier'].isin(tier_sel)
+    mask = (clean_df["SalePrice"] >= price_range[0]) & (clean_df["SalePrice"] <= price_range[1])
+    if sel_tiers:
+        mask &= clean_df["PropertyTier"].isin(sel_tiers)
     if selected_beds:
-        mask &= clean_df['Bedrooms'].isin(selected_beds)
-    if only_water and 'IsWaterfront' in clean_df.columns:
-        mask &= (clean_df['IsWaterfront'] == 1)
+        mask &= clean_df["Bedrooms"].isin(selected_beds)
+    if only_water:
+        mask &= clean_df["IsWaterfront"] == 1
 
     df_filtered = clean_df[mask]
+    if df_filtered.empty:
+        st.warning("Tidak ada transaksi yang cocok dengan kombinasi filter saat ini. Longgarkan salah satu batas filter.")
+        return
 
-    # Map & Submarket Layout
-    col_map, col_table = st.columns([7, 5])
+    tab_map, tab_sub = st.tabs(["Peta Sebaran Spasial", "Perbandingan Submarket (Top 10)"])
 
-    with col_map:
+    with tab_map:
         st.subheader("Peta Spasial Properti King County")
-        st.caption(f"Menampilkan sampel sebaran geospasial ({min(1200, len(df_filtered)):,} titik dari {len(df_filtered):,} hasil filter).")
-        
-        if len(df_filtered) > 0:
-            sample_n = min(1200, len(df_filtered))
-            map_sample = df_filtered[['Latitude', 'Longitude']].dropna().sample(sample_n, random_state=42)
-            map_sample = map_sample.rename(columns={'Latitude': 'latitude', 'Longitude': 'longitude'})
-            st.map(map_sample, zoom=9)
-        else:
-            st.warning("Tidak ada transaksi yang cocok dengan kriteria filter.")
+        sample_n = min(1200, len(df_filtered))
+        st.caption(
+            f"Menampilkan sampel {sample_n:,} titik dari {len(df_filtered):,} transaksi hasil filter "
+            f"(gaya peta menyesuaikan mode {'Gelap' if tokens['mode'] == 'dark' else 'Terang'})."
+        )
+        cols_needed = ["Latitude", "Longitude", "SalePrice", "SqFtTotLiving", "ZipCode", "DistrictName"]
+        map_sample = df_filtered[cols_needed].dropna().sample(sample_n, random_state=42)
+        st.plotly_chart(build_spatial_map(map_sample, tokens), width="stretch", theme=None)
 
-    with col_table:
-        st.subheader("Perbandingan Submarket (Benchmark 2026)")
-        st.caption("Profil harga median dan efisiensi ruang per wilayah utama.")
+    with tab_sub:
+        st.subheader("Perbandingan Submarket Berdasarkan Volume Transaksi")
+        st.caption("Top 10 kode pos dengan jumlah transaksi tertinggi pada hasil filter aktif.")
+        sub = (
+            df_filtered.groupby("ZipCode")
+            .agg(
+                Wilayah=("DistrictName", lambda s: str(s.mode().iloc[0]).title()),
+                Unit=("SalePrice", "count"),
+                Median_Harga=("SalePrice", "median"),
+                Median_PPSF=("PricePerSqFt", "median"),
+            )
+            .sort_values("Unit", ascending=False)
+            .head(10)
+            .reset_index()
+        )
+        sub_disp = pd.DataFrame({
+            "Kode Pos": sub["ZipCode"],
+            "Distrik": sub["Wilayah"],
+            "Jumlah Unit": sub["Unit"].map("{:,}".format),
+            "Median Harga": sub["Median_Harga"].map(format_usd),
+            "Median / sq.ft": sub["Median_PPSF"].map(format_usd),
+        })
+        render_semantic_table(sub_disp)
+        st.download_button(
+            "Unduh Ringkasan Submarket (CSV)",
+            data=sub_disp.to_csv(index=False).encode("utf-8"),
+            file_name="ringkasan_submarket_king_county.csv",
+            mime="text/csv",
+        )
 
-        submarket_data = [
-            {"Wilayah / Submarket": "Bellevue Downtown (98004)", "Kategori": "Luxury", "Harga Median": "$1,420,000", "Harga / sq.ft": "$542"},
-            {"Wilayah / Submarket": "Kirkland Waterfront (98033)", "Kategori": "Luxury", "Harga Median": "$1,180,000", "Harga / sq.ft": "$495"},
-            {"Wilayah / Submarket": "Redmond Tech Corridor (98052)", "Kategori": "Mid-Market", "Harga Median": "$940,000", "Harga / sq.ft": "$435"},
-            {"Wilayah / Submarket": "Seattle Urban Core (98101)", "Kategori": "Mid-Market", "Harga Median": "$685,000", "Harga / sq.ft": "$460"},
-            {"Wilayah / Submarket": "Renton Highlands (98055)", "Kategori": "Entry-Level", "Harga Median": "$425,000", "Harga / sq.ft": "$255"},
-            {"Wilayah / Submarket": "Kent Hill Residential (98031)", "Kategori": "Entry-Level", "Harga Median": "$385,000", "Harga / sq.ft": "$230"},
-            {"Wilayah / Submarket": "Auburn Suburban (98001)", "Kategori": "Entry-Level", "Harga Median": "$360,000", "Harga / sq.ft": "$215"}
-        ]
-        submarket_df = pd.DataFrame(submarket_data)
-        st.dataframe(submarket_df, hide_index=True, use_container_width=True)
-
-        st.info("**Insight Spasial**: Properti di sisi danau (Lake Washington / Bellevue) mempertahankan valuasi per sq.ft tertinggi ($495–$542), sementara koridor selatan (Renton, Kent, Auburn) menawarkan rasio keterjangkauan modal optimal ($215–$255/sq.ft).")
-
-    # Filtered Summary Statistics Expander
     with st.expander("Statistik Deskriptif Hasil Filter", expanded=False):
-        if len(df_filtered) > 0:
-            s1, s2, s3, s4 = st.columns(4)
-            s1.metric("Properti Terpilih", f"{len(df_filtered):,}")
-            s2.metric("Rata-rata Harga", f"${df_filtered['SalePrice'].mean():,.0f}")
-            s3.metric("Harga Terendah", f"${df_filtered['SalePrice'].min():,.0f}")
-            s4.metric("Harga Tertinggi", f"${df_filtered['SalePrice'].max():,.0f}")
-        else:
-            st.write("N/A")
-
-    # Referensi Desain Prototipe Stitch (On-Demand)
-    app_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    stitch_img = os.path.join(app_dir, "stitch", "market_overview_spatial_explorer", "screen.png")
-    if os.path.exists(stitch_img):
-        with st.expander("Referensi Desain Prototipe Stitch (Market Overview & Spatial Explorer)", expanded=False):
-            st.image(stitch_img, caption="Prototipe Desain Google Stitch Project: 612066658549398949 (Spatial Explorer)")
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("Properti Terpilih", f"{len(df_filtered):,}", border=True)
+        s2.metric("Rata-rata Harga", format_usd(df_filtered["SalePrice"].mean()), border=True)
+        s3.metric("Harga Terendah", format_usd(df_filtered["SalePrice"].min()), border=True)
+        s4.metric("Harga Tertinggi", format_usd(df_filtered["SalePrice"].max()), border=True)

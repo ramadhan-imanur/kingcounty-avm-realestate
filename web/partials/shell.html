@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+{{HEAD}}
+<body data-default-tab="tab-valuator">
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="app-shell">
+    {{HEADER}}
+
+    <div class="app-body">
+      {{SIDEBAR}}
+
+      <main id="main-content" class="workspace" tabindex="-1">
+        <section id="tab-valuator" class="tab-panel active" role="tabpanel" aria-labelledby="nav-tab-valuator">
+          {{TAB_VALUATOR_FORM}}
+          {{TAB_VALUATOR_RESULTS}}
+        </section>
+        <section id="tab-market" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-market">
+          {{TAB_MARKET_KPIS}}
+          {{TAB_MARKET_MAP}}
+        </section>
+        {{TAB_RENOVATION}}
+        <section id="tab-audit" class="tab-panel" role="tabpanel" aria-labelledby="nav-tab-audit">
+          {{TAB_AUDIT_METRICS}}
+          {{TAB_AUDIT_GOVERNANCE}}
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Data Payload & Compiled Classic Bundle (Kompatibel file:// Offline & Vercel HTTPS) -->
+  <script src="data/dashboard_payload.js" defer></script>
+  <script src="dist/app.bundle.js" defer></script>
+</body>
+</html>

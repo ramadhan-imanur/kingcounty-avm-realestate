@@ -1,0 +1,93 @@
+<div class="grid-12">
+  <div class="span-8 card stack-md">
+    <div class="card-header">
+      <div>
+        <h3>Peta Spasial Submarket King County</h3>
+        <p class="text-caption">Pilih atau tekan tombol titik wilayah untuk melihat median harga dan menerapkan kode pos ke kalkulator.</p>
+      </div>
+      <span class="badge badge-neutral mono">47.15°–47.78° N</span>
+    </div>
+
+    <div class="map-stage">
+      <svg class="map-svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#cfe8fa"></stop>
+            <stop offset="100%" stop-color="#9ad4f5"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M 0 0 L 185 0 Q 165 130 190 240 Q 210 340 165 500 L 0 500 Z" fill="url(#waterGrad)"></path>
+        <text x="24" y="255" fill="#0369a1" font-size="13" font-family="'JetBrains Mono', monospace" font-weight="700">PUGET SOUND</text>
+        <path d="M 335 55 Q 352 145 342 230 Q 328 310 368 380 Q 386 335 376 235 Q 385 135 358 55 Z" fill="url(#waterGrad)"></path>
+        <text x="358" y="218" fill="#0369a1" font-size="11" font-family="'JetBrains Mono', monospace" font-weight="700" transform="rotate(78, 358, 218)">LAKE WASHINGTON</text>
+        <path d="M 525 145 Q 542 215 535 285 Q 554 265 554 195 Z" fill="url(#waterGrad)"></path>
+        <text x="562" y="220" fill="#0369a1" font-size="10" font-family="'JetBrains Mono', monospace" font-weight="700">LAKE SAMMAMISH</text>
+        <line x1="250" y1="0" x2="250" y2="500" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"></line>
+        <line x1="500" y1="0" x2="500" y2="500" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"></line>
+        <line x1="0" y1="250" x2="800" y2="250" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"></line>
+      </svg>
+
+      <div id="map-markers-layer" class="map-markers" role="group" aria-label="Titik submarket King County"></div>
+    </div>
+
+    <div class="map-legend">
+      <strong>Segmen Submarket:</strong>
+      <span class="legend-item"><span class="legend-swatch" style="background: var(--tier-entry);"></span>Entry (&lt;$350k)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background: var(--tier-mid);"></span>Mid ($350k–$700k)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background: var(--tier-luxury);"></span>Luxury (&gt;$700k)</span>
+    </div>
+
+    <div id="map-floating-card" class="map-detail-dock" role="region" aria-label="Detail submarket terpilih">
+      <div class="stack-sm">
+        <div class="page-intro-actions">
+          <span id="map-card-zip" class="badge badge-tier-luxury mono">Area 98004</span>
+          <span id="map-card-cluster" class="text-caption mono">Klaster 3</span>
+        </div>
+        <strong id="map-card-title">Bellevue Downtown / Medina Border</strong>
+      </div>
+      <div class="map-detail-metrics">
+        <div>
+          <div class="text-caption">Harga Median</div>
+          <strong id="map-card-price" class="mono">$1,177,500</strong>
+        </div>
+        <div>
+          <div class="text-caption">Median / sq.ft</div>
+          <strong id="map-card-ppsqft" class="mono text-accent">$450 / sq.ft</strong>
+        </div>
+        <button id="map-apply-valuator" type="button" class="btn btn-primary btn-sm">Gunakan di Kalkulator</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="span-4 card stack-sm">
+    <div class="card-header">
+      <h3>Perbandingan Submarket</h3>
+      <span class="text-caption mono">Data Empiris</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Wilayah</th>
+            <th scope="col" class="col-num">Median</th>
+            <th scope="col" class="col-num">/sq.ft</th>
+          </tr>
+        </thead>
+        <tbody id="submarket-table-body">
+          <tr><td colspan="3" class="text-caption">Memuat data submarket…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card stack-md">
+  <div class="card-header">
+    <div>
+      <h3>Ringkasan 6 Klaster Mikromarket K-Means</h3>
+      <p class="text-caption">Profil harga median dan volume transaksi per klaster geospasial dari payload empiris.</p>
+    </div>
+    <span class="badge badge-neutral mono">k = 6</span>
+  </div>
+  <div id="market-clusters-summary" class="grid-3"></div>
+</div>

@@ -1,0 +1,93 @@
+/* KingCounty-AVM Widget Theme: Inputs, Switches, Radios, Popovers, Tabs, Badges & Alerts */
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div {
+  background-color: var(--kc-bg-input) !important;
+  border-color: var(--kc-border-control) !important;
+  color: var(--kc-text-primary) !important;
+}
+[data-baseweb="input"] input, [data-baseweb="select"] input,
+[data-baseweb="select"] span, [data-baseweb="select"] div {
+  color: var(--kc-text-primary) !important;
+}
+[data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
+  background-color: var(--kc-bg-muted) !important;
+  color: var(--kc-text-primary) !important;
+  border-color: var(--kc-border-subtle) !important;
+}
+[data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {
+  background-color: var(--kc-bg-surface) !important;
+  color: var(--kc-text-primary) !important;
+  border: 1px solid var(--kc-border-control) !important;
+}
+li[role="option"] {
+  background-color: var(--kc-bg-surface) !important;
+  color: var(--kc-text-primary) !important;
+}
+li[role="option"]:hover, li[role="option"][aria-selected="true"] {
+  background-color: var(--kc-bg-muted) !important;
+}
+[data-baseweb="tag"] {
+  background-color: var(--kc-accent-solid) !important;
+  color: var(--kc-on-accent) !important;
+}
+[data-baseweb="tag"] span, [data-baseweb="tag"] svg { color: var(--kc-on-accent) !important; }
+
+/* Radios, Toggles & Sliders calibrated cleanly in BOTH Light & Dark modes */
+[data-baseweb="radio"] > div:first-child {
+  background-color: var(--kc-bg-surface) !important;
+  border: 2px solid var(--kc-border-control) !important;
+}
+[data-baseweb="radio"] > div:first-child > div {
+  background-color: var(--kc-bg-surface) !important;
+}
+[data-baseweb="radio"]:has(input:checked) > div:first-child {
+  background-color: var(--kc-accent-solid) !important;
+  border-color: var(--kc-accent-solid) !important;
+}
+[data-baseweb="radio"]:has(input:checked) > div:first-child > div {
+  background-color: var(--kc-on-accent) !important;
+}
+label[data-baseweb="checkbox"]:has(input[role="switch"]) > div:first-child {
+  background-color: var(--kc-border-control) !important;
+}
+label[data-baseweb="checkbox"]:has(input[role="switch"]:checked) > div:first-child {
+  background-color: var(--kc-accent-solid) !important;
+}
+label[data-baseweb="checkbox"]:has(input[role="switch"]) > div:first-child > div {
+  background-color: #FFFFFF !important;
+}
+[data-testid="stSliderThumbValue"] { color: var(--kc-accent) !important; font-weight: 600; }
+
+/* Badges calibrated for Light & Dark readability (WCAG AA/AAA) */
+.kc-badge {
+  display: inline-block; padding: 0.22rem 0.65rem; border-radius: 9999px;
+  font-size: 0.8rem; font-weight: 600; line-height: 1.3;
+  border: 1px solid transparent;
+}
+.kc-badge-pass { background-color: var(--kc-pass-bg); color: var(--kc-pass-fg); border-color: var(--kc-pass-fg); }
+.kc-badge-warn { background-color: var(--kc-warn-bg); color: var(--kc-warn-fg); border-color: var(--kc-warn-fg); }
+.kc-badge-fail { background-color: var(--kc-fail-bg); color: var(--kc-fail-fg); border-color: var(--kc-fail-fg); }
+.kc-badge-info { background-color: var(--kc-info-bg); color: var(--kc-info-fg); border-color: var(--kc-info-fg); }
+[data-testid="stDownloadButton"] button, [data-testid="baseButton-secondary"] {
+  background-color: var(--kc-bg-surface) !important;
+  color: var(--kc-text-primary) !important;
+  border-color: var(--kc-border-control) !important;
+}
+
+/* Tabs with clear horizontal breathing room */
+[data-baseweb="tab-list"] { border-bottom: 1px solid var(--kc-border-subtle); gap: 1.25rem; }
+button[role="tab"] p { color: var(--kc-text-secondary) !important; font-weight: 600; }
+button[role="tab"][aria-selected="true"] p { color: var(--kc-accent) !important; }
+
+/* Alerts & Tooltips */
+[data-testid="stAlert"] {
+  background-color: var(--kc-info-bg) !important;
+  color: var(--kc-info-fg) !important;
+  border: 1px solid var(--kc-border-subtle) !important;
+}
+[data-testid="stAlert"] p { color: var(--kc-text-primary) !important; }
+[data-testid="stTooltipContent"], [data-baseweb="tooltip"] > div {
+  background-color: var(--kc-bg-surface) !important;
+  color: var(--kc-text-primary) !important;
+  border: 1px solid var(--kc-border-control) !important;
+}
+[data-testid="stTooltipIcon"] svg { stroke: var(--kc-text-secondary) !important; color: var(--kc-text-secondary) !important; }

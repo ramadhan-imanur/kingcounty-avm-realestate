@@ -1,0 +1,134 @@
+<div class="page-intro">
+  <div class="page-intro-copy">
+    <div class="page-intro-actions">
+      <span class="badge badge-accent mono">HistGradientBoosting + K-Means (k=6)</span>
+      <span class="badge badge-neutral mono">Holdout N = 4.550</span>
+    </div>
+    <h1>Kalkulator Nilai Properti King County</h1>
+    <p class="lead">Estimasi nilai pasar wajar hunian berdasarkan spesifikasi fisik dan kode pos, dilengkapi dekomposisi sensitivitas fitur, selang empiris P10–P90, serta properti pembanding riil terdekat.</p>
+  </div>
+  <button id="btn-reset-valuator" type="button" class="btn btn-sm btn-reset">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+      <path d="M3 3v5h5"></path>
+    </svg>
+    <span>Reset Parameter</span>
+  </button>
+</div>
+
+<div class="grid-12">
+  <div class="span-6 stack-md">
+    <div class="card stack-md">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <h2>Lokasi &amp; Luas Bangunan</h2>
+        </div>
+        <span class="text-caption mono">Geo Footprint</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-zip">Submarket / Kode Pos</label>
+        <select id="input-zip" name="zipcode" class="select-control">
+          <option value="98004" selected>98004 — Bellevue Downtown / Medina Border ($1,177,500 median)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for="input-sqft">Luas Bangunan (Sq.Ft)</label>
+          <div class="input-inline-wrap">
+            <input type="number" id="input-sqft" name="sqft_living" value="2450" min="500" max="10000" step="10" inputmode="numeric" class="input-control input-compact">
+            <span id="display-sqm" class="text-caption mono">sq.ft (228 m²)</span>
+          </div>
+        </div>
+        <label class="sr-only" for="slider-sqft">Penggeser luas bangunan dalam kaki persegi</label>
+        <input type="range" id="slider-sqft" name="sqft_slider" min="500" max="10000" step="25" value="2450">
+        <div class="range-bounds">
+          <span>500 sq.ft</span>
+          <span>2,450 sq.ft</span>
+          <span>10,000 sq.ft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stack-md">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <h2>Kualitas Bangunan &amp; Grade</h2>
+        </div>
+        <span class="text-caption mono">Skala Assessor 1–13</span>
+      </div>
+
+      <div class="field-group">
+        <div class="field-header">
+          <label class="field-label" for="slider-grade">Grade Konstruksi Bangunan</label>
+          <span class="badge badge-accent mono">Grade <span id="val-grade">8</span> / 13</span>
+        </div>
+        <input type="range" id="slider-grade" name="building_grade" min="4" max="12" step="1" value="8">
+        <div id="label-grade-desc" class="grade-callout">Grade 8 — Sedikit Di Atas Rata-rata (Finishing Baik)</div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field-group">
+          <label class="field-label" for="select-condition">Kondisi Fisik</label>
+          <select id="select-condition" name="condition" class="select-control">
+            <option value="1">1 — Butuh Renovasi Total</option>
+            <option value="2">2 — Kurang Terawat</option>
+            <option value="3" selected>3 — Rata-rata Normal</option>
+            <option value="4">4 — Terawat Baik</option>
+            <option value="5">5 — Kondisi Istimewa</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="select-view">Pemandangan (View)</label>
+          <select id="select-view" name="view" class="select-control">
+            <option value="0" selected>0 — Standar Lingkungan</option>
+            <option value="1">1 — Sudut Pandang Luas</option>
+            <option value="2">2 — Bukit / Danau Sedang</option>
+            <option value="3">3 — Danau / Gunung Jelas</option>
+            <option value="4">4 — Panorama Penuh</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stack-md">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="step-badge" aria-hidden="true">3</span>
+          <h2>Tata Ruang &amp; Fasilitas</h2>
+        </div>
+        <span class="text-caption mono">Interior Specs</span>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="slider-bath">Kamar Mandi</label>
+            <strong id="val-bath" class="mono text-accent">2.5</strong>
+          </div>
+          <input type="range" id="slider-bath" name="bathrooms" min="1" max="5" step="0.25" value="2.5">
+        </div>
+        <div class="field-group">
+          <div class="field-header">
+            <label class="field-label" for="slider-bed">Kamar Tidur</label>
+            <strong id="val-bed" class="mono text-accent">3</strong>
+          </div>
+          <input type="range" id="slider-bed" name="bedrooms" min="1" max="6" step="1" value="3">
+        </div>
+      </div>
+
+      <label class="switch-card" for="toggle-waterfront">
+        <span class="stack-sm">
+          <strong class="text-sm">Lokasi Tepi Air (Waterfront)</strong>
+          <span class="text-caption">Akses langsung ke Lake Washington atau Puget Sound</span>
+        </span>
+        <span class="switch-control">
+          <input type="checkbox" id="toggle-waterfront" name="waterfront" class="sr-only switch-input">
+          <span class="switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+    </div>
+  </div>

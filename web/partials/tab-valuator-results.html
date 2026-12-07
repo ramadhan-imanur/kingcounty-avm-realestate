@@ -1,0 +1,76 @@
+  <div class="span-6 stack-md">
+    <div class="card card-featured stack-md">
+      <div class="card-header">
+        <div>
+          <h2>Estimasi Nilai Pasar Wajar</h2>
+          <p class="text-caption">Prediksi Model AVM + Selang Konformal Empiris</p>
+        </div>
+        <span id="display-tier-badge" class="badge badge-tier-luxury">Luxury (&gt;$700k)</span>
+      </div>
+
+      <div id="valuation-live-status" class="sr-only" role="status" aria-live="polite"></div>
+
+      <div class="valuation-price-row">
+        <div id="display-valuation" class="valuation-price num">$1,279,000</div>
+        <div id="display-ppsqft" class="mono text-secondary">$522 / sq.ft</div>
+      </div>
+
+      <div class="ci-box">
+        <div class="ci-row mono text-muted">
+          <span>Batas Bawah (P10)</span>
+          <span>Batas Atas (P90)</span>
+        </div>
+        <div class="ci-track" aria-hidden="true"><div class="ci-needle"></div></div>
+        <div class="ci-row mono">
+          <strong id="display-p10">$1,057,500</strong>
+          <span class="text-accent">Selang Empiris P10–P90 (MAPE 13.39%)</span>
+          <strong id="display-p90">$1,558,500</strong>
+        </div>
+      </div>
+
+      <div class="cluster-row">
+        <span class="text-muted">Klaster Geospasial K-Means</span>
+        <span id="display-cluster-badge" class="badge badge-accent mono">Klaster 3: West Bellevue &amp; Lakefront</span>
+      </div>
+    </div>
+
+    <div class="card stack-sm">
+      <div class="card-header">
+        <h2>Faktor Pendorong Nilai (Sensitivitas Lokal)</h2>
+        <span class="text-caption mono">Kontribusi Fitur</span>
+      </div>
+      <div class="stack-sm text-xs">
+        <div class="stack-sm">
+          <div class="meta-row"><span>Luas Bangunan (Sq.Ft Living)</span><strong id="shap-sqft-val" class="mono text-positive">+$0</strong></div>
+          <div class="driver-track"><div id="shap-sqft-bar" class="driver-fill driver-fill-pos"></div></div>
+        </div>
+        <div class="stack-sm">
+          <div class="meta-row"><span>Kualitas Konstruksi (Grade)</span><strong id="shap-grade-val" class="mono text-positive">+$0</strong></div>
+          <div class="driver-track"><div id="shap-grade-bar" class="driver-fill driver-fill-pos"></div></div>
+        </div>
+        <div class="stack-sm">
+          <div class="meta-row"><span>Premium Lokasi / Submarket</span><strong id="shap-loc-val" class="mono text-positive">+$0</strong></div>
+          <div class="driver-track"><div id="shap-loc-bar" class="driver-fill driver-fill-pos"></div></div>
+        </div>
+        <div class="stack-sm">
+          <div class="meta-row"><span>Kamar Mandi &amp; Sanitasi</span><strong id="shap-bath-val" class="mono text-positive">+$0</strong></div>
+          <div class="driver-track"><div id="shap-bath-bar" class="driver-fill driver-fill-pos"></div></div>
+        </div>
+        <div id="shap-wf-row" class="stack-sm" hidden>
+          <div class="meta-row"><span>Akses Waterfront</span><strong id="shap-wf-val" class="mono text-positive">+$0</strong></div>
+          <div class="driver-track"><div id="shap-wf-bar" class="driver-fill driver-fill-pos"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stack-sm">
+      <div class="card-header">
+        <h2>Properti Pembanding Terdekat (Comps Riil)</h2>
+        <span class="text-caption mono">Jarak Haversine</span>
+      </div>
+      <div id="comps-list" class="comp-list">
+        <p class="text-caption">Memuat transaksi pembanding terdekat dari dataset…</p>
+      </div>
+    </div>
+  </div>
+</div>
