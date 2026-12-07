@@ -1,16 +1,22 @@
-# Exclude non-web project artifacts from Vercel deployments
-app/
-arsip/
-data/
-models/
-notebooks/
-reports/
-src/
-tests/
-.streamlit/
-*.pdf
-*.pptx
-*.py
-*.md
-.env
-requirements.txt
+# Exclude non-web root directories from Vercel static deployment
+/app/
+/arsip/
+/data/
+/models/
+/notebooks/
+/reports/
+/src/
+/tests/
+/.streamlit/
+/*.pdf
+/*.pptx
+/*.py
+/*.md
+/.env
+/requirements.txt
+
+# Explicitly keep web/ assets and web/data/ payload
+!/web/
+!/web/**
+!web/data/
+!web/data/**
