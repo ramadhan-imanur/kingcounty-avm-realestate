@@ -6,10 +6,15 @@ __pycache__/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
-# Virtual environments
+# Virtual environments & secrets
 venv/
 env/
 .env
+.env.*
+*.pem
+*.key
+id_rsa
+token.json
 
 # Editor & OS configurations
 .DS_Store
@@ -17,15 +22,28 @@ env/
 .idea/
 *.log
 
-# Unused Raw Datasets & Archived Large Assets
+# Internal planning, drafts, agent metadata & screenshots
+prd.md
+PRD.md
+**/prd.md
+**/PRD.md
+DESIGN.md
+PROGRESS.md
+NOTES.md
+TODO.md
+data/raw/DATASET_CATALOG.md
+.neuron/
+.agent/
+.agents/
+app/stitch/
+web/screenshot_*.png
+arsip/
+
+# Unused Raw Datasets
 data/raw/01_world_management_survey/
 data/raw/03_texas_liability_insurance/
 data/raw/04_classic_car_auction_2025/
 data/raw/05_customer_satisfaction_korea_2024/
-arsip/unused_raw_datasets/
-arsip/web_design_figcraft/
-arsip/web_screenshots/
-arsip/stitch_handoff/
 
 # LaTeX intermediate build artifacts
 *.aux
