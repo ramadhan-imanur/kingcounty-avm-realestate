@@ -4,10 +4,13 @@ Mengolah data mentah cleansales.tab menjadi king_county_clean.csv.
 """
 
 import os
+import sys
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pandas as pd
 import numpy as np
 from sklearn.neighbors import KNeighborsClassifier
-from .utils import wa_north_to_latlon
+from src.utils import wa_north_to_latlon
 
 def clean_and_process_data(raw_path, output_path=None):
     """
@@ -131,8 +134,10 @@ def clean_and_process_data(raw_path, output_path=None):
     return clean_df
 
 if __name__ == "__main__":
-    base_dir = os.path.dirname(os.path.dirname(__file__))
-    raw_file = os.path.join(base_dir, "data", "raw", "02_king_county_real_estate", "cleansales.tab")
+    from src.utils import resolve_dataset_path
+
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raw_file = resolve_dataset_path("raw", base_dir)
     out_file = os.path.join(base_dir, "data", "processed", "king_county_clean.csv")
     clean_and_process_data(raw_file, out_file)
 

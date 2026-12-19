@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import silhouette_score, calinski_harabasz_score, davies_bouldin_score
-from .plots import save_cluster_figure
+from src.plots import save_cluster_figure
 
 
 def assign_cluster_archetype(row):

@@ -76,3 +76,28 @@ def format_currency(val):
     Format angka numerik ke format dolar ($).
     """
     return f"${val:,.0f}"
+
+
+def resolve_dataset_path(kind="raw", base_dir=None):
+    """Mencari path dataset secara portabel di struktur repo maupun folder Drive."""
+    root = os.path.abspath(base_dir or os.path.join(os.path.dirname(__file__), ".."))
+    candidates = (
+        [
+            os.path.join(root, "data", "raw", "02_king_county_real_estate", "cleansales.tab"),
+            os.path.join(root, "..", "data", "raw", "02_king_county_real_estate", "cleansales.tab"),
+            os.path.join(root, "..", "Dataset", "cleansales.tab"),
+            os.path.join(root, "Dataset", "cleansales.tab"),
+            os.path.join(root, "cleansales.tab"),
+        ]
+        if kind == "raw"
+        else [
+            os.path.join(root, "data", "processed", "king_county_clean.csv"),
+            os.path.join(root, "..", "data", "processed", "king_county_clean.csv"),
+            os.path.join(root, "..", "Streamlit", "data", "processed", "king_county_clean.csv"),
+            os.path.join(root, "king_county_clean.csv"),
+        ]
+    )
+    for path in candidates:
+        if os.path.exists(path):
+            return os.path.abspath(path)
+    return os.path.abspath(candidates[0])

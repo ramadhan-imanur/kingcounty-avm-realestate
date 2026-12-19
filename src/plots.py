@@ -7,7 +7,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import confusion_matrix
-from .utils import save_fig
+from src.utils import save_fig
 
 
 def save_cluster_figure(df_clustered, centers_orig, n_clusters):

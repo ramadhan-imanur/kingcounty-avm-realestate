@@ -2,6 +2,9 @@
 
 import json
 import os
+import sys
+if __package__ in (None, ""):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import joblib
 import numpy as np
 import pandas as pd
@@ -17,10 +20,10 @@ from sklearn.metrics import (
     mean_absolute_percentage_error, accuracy_score, f1_score,
 )
 from sklearn.inspection import permutation_importance
-from .clustering import assign_cluster_archetype, train_kmeans_clustering, find_cluster_comparables
-from .evaluation import compute_iaao_metrics, compute_strata_iaao, compute_residual_diagnostics, run_cross_validation
-from .plots import generate_evaluation_plots
-from .web_exporter import export_web_payload
+from src.clustering import assign_cluster_archetype, train_kmeans_clustering, find_cluster_comparables
+from src.evaluation import compute_iaao_metrics, compute_strata_iaao, compute_residual_diagnostics, run_cross_validation
+from src.plots import generate_evaluation_plots
+from src.web_exporter import export_web_payload
 
 FEATURE_COLS = [
     'SqFtTotLiving', 'SqFtLot', 'Bedrooms', 'TotalBaths', 'Stories',
@@ -129,13 +132,17 @@ def run_modeling_pipeline(clean_data_path, models_dir=None, figures_dir=None):
     }
     with open(os.path.join(models_dir, "model_metadata.json"), "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
-    export_web_payload(df_cl, metadata, os.path.join(base_dir, "web", "data", "dashboard_payload.json"))
-    from src.web_bundler import build_web_bundle
-    build_web_bundle(os.path.join(base_dir, "web"))
+    web_dir = os.path.join(base_dir, "web")
+    if os.path.isdir(os.path.join(web_dir, "partials")):
+        export_web_payload(df_cl, metadata, os.path.join(web_dir, "data", "dashboard_payload.json"))
+        from src.web_bundler import build_web_bundle
+        build_web_bundle(web_dir)
     print(f"Pipeline selesai: {best_reg_n} R2={reg_res[best_reg_n]['R2_log']}, COD={iaao['cod_pct']}%, 5F-CV={cv['stratified_5fold_r2_mean']}")
     return metadata
 
 
 if __name__ == "__main__":
-    base = os.path.dirname(os.path.dirname(__file__))
-    run_modeling_pipeline(os.path.join(base, "data", "processed", "king_county_clean.csv"))
+    from src.utils import resolve_dataset_path
+
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    run_modeling_pipeline(resolve_dataset_path("clean", base))
